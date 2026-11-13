@@ -499,6 +499,8 @@
     "gestureBrightnessSwipeDescription": "Deslize para cima ou para baixo na borda esquerda para ajustar o brilho",
     "gestureVolumeSwipe": "Deslize para volume",
     "gestureVolumeSwipeDescription": "Deslize para cima ou para baixo na borda direita para ajustar o volume",
+    "gestureSwipeSeek": "",
+    "gestureSwipeSeekDescription": "",
     "gesturePinchToZoom": "Pinça para zoom",
     "gesturePinchToZoomDescription": "Pince o vídeo para ampliar ou reduzir",
     "rememberBrightnessLevel": "Lembrar Nível de Brilho",

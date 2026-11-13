@@ -499,6 +499,8 @@
     "gestureBrightnessSwipeDescription": "Yorqinlikni sozlash uchun chap chekkada yuqoriga yoki pastga suring",
     "gestureVolumeSwipe": "Ovoz surish",
     "gestureVolumeSwipeDescription": "Ovozni sozlash uchun oʻng chekkada yuqoriga yoki pastga suring",
+    "gestureSwipeSeek": "",
+    "gestureSwipeSeekDescription": "",
     "gesturePinchToZoom": "Chimchilab masshtablash",
     "gesturePinchToZoomDescription": "Videoni yaqinlashtirish yoki uzoqlashtirish uchun chimchilang",
     "rememberBrightnessLevel": "Yorqinlik darajasini eslab qolish",

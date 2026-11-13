@@ -499,6 +499,8 @@
     "gestureBrightnessSwipeDescription": "Balayez vers le haut ou le bas sur le bord gauche pour régler la luminosité",
     "gestureVolumeSwipe": "Balayage de volume",
     "gestureVolumeSwipeDescription": "Balayez vers le haut ou le bas sur le bord droit pour régler le volume",
+    "gestureSwipeSeek": "",
+    "gestureSwipeSeekDescription": "",
     "gesturePinchToZoom": "Pincer pour zoomer",
     "gesturePinchToZoomDescription": "Pincez la vidéo pour zoomer ou dézoomer",
     "rememberBrightnessLevel": "Mémoriser le niveau de luminosité",

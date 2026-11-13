@@ -499,6 +499,8 @@
     "gestureBrightnessSwipeDescription": "Stryg op eller ned i venstre kant for at justere lysstyrken",
     "gestureVolumeSwipe": "Lydstyrke-strygning",
     "gestureVolumeSwipeDescription": "Stryg op eller ned i højre kant for at justere lydstyrken",
+    "gestureSwipeSeek": "",
+    "gestureSwipeSeekDescription": "",
     "gesturePinchToZoom": "Klem for at zoome",
     "gesturePinchToZoomDescription": "Klem på videoen for at zoome ind eller ud",
     "rememberBrightnessLevel": "Husk lysstyrkeniveau",

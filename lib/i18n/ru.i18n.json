@@ -499,6 +499,8 @@
     "gestureBrightnessSwipeDescription": "Проведите вверх или вниз по левому краю, чтобы изменить яркость",
     "gestureVolumeSwipe": "Свайп для громкости",
     "gestureVolumeSwipeDescription": "Проведите вверх или вниз по правому краю, чтобы изменить громкость",
+    "gestureSwipeSeek": "",
+    "gestureSwipeSeekDescription": "",
     "gesturePinchToZoom": "Щипок для масштабирования",
     "gesturePinchToZoomDescription": "Сведите или разведите пальцы на видео, чтобы изменить масштаб",
     "rememberBrightnessLevel": "Запоминать уровень яркости",

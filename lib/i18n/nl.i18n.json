@@ -499,6 +499,8 @@
     "gestureBrightnessSwipeDescription": "Veeg op de linkerrand omhoog of omlaag om de helderheid aan te passen",
     "gestureVolumeSwipe": "Vegen voor volume",
     "gestureVolumeSwipeDescription": "Veeg op de rechterrand omhoog of omlaag om het volume aan te passen",
+    "gestureSwipeSeek": "",
+    "gestureSwipeSeekDescription": "",
     "gesturePinchToZoom": "Knijpen om te zoomen",
     "gesturePinchToZoomDescription": "Knijp op de video om in of uit te zoomen",
     "rememberBrightnessLevel": "Helderheidsniveau onthouden",

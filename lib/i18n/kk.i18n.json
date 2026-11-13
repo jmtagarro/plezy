@@ -499,6 +499,8 @@
     "gestureBrightnessSwipeDescription": "Сол жақ шетінде жоғары немесе төмен сырғытып, жарықтықты реттеу",
     "gestureVolumeSwipe": "Дыбыс сырғытуы",
     "gestureVolumeSwipeDescription": "Оң жақ шетінде жоғары немесе төмен сырғытып, дыбыс деңгейін реттеу",
+    "gestureSwipeSeek": "",
+    "gestureSwipeSeekDescription": "",
     "gesturePinchToZoom": "Шымшу арқылы масштабтау",
     "gesturePinchToZoomDescription": "Видеода шымшып, жақындату немесе алыстату",
     "rememberBrightnessLevel": "Жарықтық деңгейін есте сақтау",

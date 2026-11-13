@@ -499,6 +499,8 @@
     "gestureBrightnessSwipeDescription": "左端を上下にスワイプして明るさを調整します",
     "gestureVolumeSwipe": "音量スワイプ",
     "gestureVolumeSwipeDescription": "右端を上下にスワイプして音量を調整します",
+    "gestureSwipeSeek": "",
+    "gestureSwipeSeekDescription": "",
     "gesturePinchToZoom": "ピンチでズーム",
     "gesturePinchToZoomDescription": "動画をピンチしてズームイン・アウト",
     "rememberBrightnessLevel": "明るさを記憶",

@@ -499,6 +499,8 @@
     "gestureBrightnessSwipeDescription": "在螢幕左側邊緣上下滑動以調整亮度",
     "gestureVolumeSwipe": "音量滑動手勢",
     "gestureVolumeSwipeDescription": "在螢幕右側邊緣上下滑動以調整音量",
+    "gestureSwipeSeek": "",
+    "gestureSwipeSeekDescription": "",
     "gesturePinchToZoom": "雙指縮放",
     "gesturePinchToZoomDescription": "在影片上雙指捏合以放大或縮小",
     "rememberBrightnessLevel": "記住亮度",

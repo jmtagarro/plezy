@@ -499,6 +499,8 @@
     "gestureBrightnessSwipeDescription": "Przesuwaj palcem w górę lub w dół na lewej krawędzi, aby regulować jasność",
     "gestureVolumeSwipe": "Zmiana głośności przesunięciem",
     "gestureVolumeSwipeDescription": "Przesuwaj palcem w górę lub w dół na prawej krawędzi, aby regulować głośność",
+    "gestureSwipeSeek": "",
+    "gestureSwipeSeekDescription": "",
     "gesturePinchToZoom": "Powiększanie ściskaniem",
     "gesturePinchToZoomDescription": "Ściśnij wideo palcami, aby powiększyć lub pomniejszyć",
     "rememberBrightnessLevel": "Zapamiętaj poziom jasności",

@@ -499,6 +499,8 @@
     "gestureBrightnessSwipeDescription": "Svep uppåt eller nedåt i vänsterkanten för att justera ljusstyrkan",
     "gestureVolumeSwipe": "Svep för volym",
     "gestureVolumeSwipeDescription": "Svep uppåt eller nedåt i högerkanten för att justera volymen",
+    "gestureSwipeSeek": "",
+    "gestureSwipeSeekDescription": "",
     "gesturePinchToZoom": "Nyp för att zooma",
     "gesturePinchToZoomDescription": "Nyp på videon för att zooma in eller ut",
     "rememberBrightnessLevel": "Kom ihåg ljusstyrkan",

@@ -499,6 +499,8 @@
     "gestureBrightnessSwipeDescription": "Parlaklığı ayarlamak için sol kenarda yukarı veya aşağı kaydırın",
     "gestureVolumeSwipe": "Ses Kaydırması",
     "gestureVolumeSwipeDescription": "Sesi ayarlamak için sağ kenarda yukarı veya aşağı kaydırın",
+    "gestureSwipeSeek": "",
+    "gestureSwipeSeekDescription": "",
     "gesturePinchToZoom": "Kıstırarak Yakınlaştır",
     "gesturePinchToZoomDescription": "Yakınlaştırmak veya uzaklaştırmak için videoyu kıstırın",
     "rememberBrightnessLevel": "Parlaklık Seviyesini Hatırla",
