@@ -720,7 +720,10 @@ extension _PlexVideoControlsPlaybackInputMethods on _PlexVideoControlsState {
     _swipeSeekPreviewAllowed = !widget.isTranscoding && !_inWatchTogetherSession();
     _swipeSeekPreviewIssued = false;
     _swipePreviewLastTarget = origin;
-    widget.chromeController.cancelAutoHide();
+    // Pins the chrome as it is — hidden stays hidden, visible stops
+    // auto-hiding — and steps the centre transport controls aside so only the
+    // badge reads over the picture.
+    widget.chromeController.hold(PlayerChromeHold.swipeSeek, reveal: false);
     _showSwipeSeekReadout();
   }
 
@@ -739,7 +742,6 @@ extension _PlexVideoControlsPlaybackInputMethods on _PlexVideoControlsState {
     final target = _swipeSeekTarget ?? origin;
     final previewed = _swipeSeekPreviewIssued;
     _clearSwipeSeekState();
-    _restartHideTimerForCurrentPlaybackState();
     if (target == origin) {
       _dismissSkipFeedback();
       // Previews moved the picture; put it back where the swipe started.
@@ -758,7 +760,6 @@ extension _PlexVideoControlsPlaybackInputMethods on _PlexVideoControlsState {
     final previewed = _swipeSeekPreviewIssued;
     _clearSwipeSeekState();
     _dismissSkipFeedback();
-    _restartHideTimerForCurrentPlaybackState();
     if (previewed) unawaited(_seekToPosition(origin, notifyCompletion: false));
   }
 
@@ -824,6 +825,9 @@ extension _PlexVideoControlsPlaybackInputMethods on _PlexVideoControlsState {
     _swipeSeekPreviewIssued = false;
     _swipeSeekOrigin = null;
     _swipeSeekTarget = null;
+    // Brings the transport controls back and restarts auto-hide if the chrome
+    // is up.
+    widget.chromeController.release(PlayerChromeHold.swipeSeek);
   }
 
   void _handleOuterTap() {

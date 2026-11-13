@@ -315,5 +315,55 @@ void main() {
       await tester.pump();
       expect(controller.controlsVisible, isFalse);
     });
+
+    testWidgets('a non-revealing hold leaves hidden chrome hidden', (tester) async {
+      final controller = PlayerChromeController(initiallyVisible: false);
+      addTearDown(controller.dispose);
+      var notified = 0;
+      controller.addListener(() => notified++);
+
+      controller.hold(PlayerChromeHold.swipeSeek, reveal: false);
+      expect(controller.controlsVisible, isFalse);
+      expect(controller.controlsPresented, isFalse);
+      expect(notified, 1, reason: 'listeners still hear the hold');
+
+      controller.release(PlayerChromeHold.swipeSeek);
+      expect(controller.controlsVisible, isFalse);
+    });
+
+    testWidgets('a non-revealing hold still keeps visible chrome from auto-hiding', (tester) async {
+      final controller = PlayerChromeController();
+      addTearDown(controller.dispose);
+
+      controller.configure(hideDelay: const Duration(milliseconds: 100));
+      controller.setPlaying(true);
+      controller.hold(PlayerChromeHold.swipeSeek, reveal: false);
+
+      await tester.pump(const Duration(milliseconds: 200));
+      expect(controller.controlsVisible, isTrue);
+
+      controller.release(PlayerChromeHold.swipeSeek);
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(controller.controlsVisible, isFalse);
+    });
+
+    test('transport controls step aside only for a scrub or a swipe-seek', () {
+      final controller = PlayerChromeController();
+      addTearDown(controller.dispose);
+
+      expect(controller.transportControlsSuppressed, isFalse);
+      controller.hold(PlayerChromeHold.promptInteraction);
+      expect(controller.transportControlsSuppressed, isFalse);
+
+      controller.hold(PlayerChromeHold.scrub);
+      expect(controller.transportControlsSuppressed, isTrue);
+      controller.release(PlayerChromeHold.scrub);
+      expect(controller.transportControlsSuppressed, isFalse);
+
+      controller.hold(PlayerChromeHold.swipeSeek, reveal: false);
+      expect(controller.transportControlsSuppressed, isTrue);
+      controller.release(PlayerChromeHold.swipeSeek);
+      expect(controller.transportControlsSuppressed, isFalse);
+    });
   });
 }

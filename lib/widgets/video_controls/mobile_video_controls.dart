@@ -362,9 +362,28 @@ class _MobileVideoControlsState extends State<MobileVideoControls> with SingleTi
       return const SizedBox.shrink();
     }
 
-    return FirstFrameGuard(
+    final controls = FirstFrameGuard(
       hasFirstFrame: widget.hasFirstFrame,
       builder: (context) => _buildPlaybackControlsContent(context),
+    );
+    final chrome = widget.chromeController;
+    if (chrome == null) return controls;
+    // Step aside while a scrub or swipe-seek is choosing a position, so the
+    // frame being sought through is not covered by buttons nobody is using.
+    return ListenableBuilder(
+      listenable: chrome,
+      builder: (context, child) {
+        final suppressed = chrome.transportControlsSuppressed;
+        return IgnorePointer(
+          ignoring: suppressed,
+          child: AnimatedOpacity(
+            opacity: suppressed ? 0.0 : 1.0,
+            duration: const Duration(milliseconds: 150),
+            child: child,
+          ),
+        );
+      },
+      child: controls,
     );
   }
 

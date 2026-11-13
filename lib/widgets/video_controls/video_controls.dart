@@ -1147,6 +1147,7 @@ class _PlexVideoControlsState extends State<PlexVideoControls>
     // A player exit mid-drag must not leak the hold into the route teardown.
     widget.chromeController.release(PlayerChromeHold.scrub, notify: false, restartAutoHide: false);
     widget.chromeController.release(PlayerChromeHold.pointerPress, notify: false, restartAutoHide: false);
+    widget.chromeController.release(PlayerChromeHold.swipeSeek, notify: false, restartAutoHide: false);
     _playingSubscription?.cancel();
     _completedSubscription?.cancel();
     _positionSubscription?.cancel();

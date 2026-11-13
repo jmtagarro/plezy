@@ -5,7 +5,7 @@ import 'package:flutter/material.dart'
     show BuildContext, ListenableBuilder, MouseRegion, StatelessWidget, SystemMouseCursors, Widget;
 
 /// Reasons that keep the video-player chrome visible and suppress auto-hide.
-enum PlayerChromeHold { pip, contentStrip, promptInteraction, scrub, pointerPress }
+enum PlayerChromeHold { pip, contentStrip, promptInteraction, scrub, pointerPress, swipeSeek }
 
 /// Owns video-player chrome visibility and auto-hide policy for one player route.
 class PlayerChromeController extends ChangeNotifier implements ValueListenable<bool> {
@@ -39,6 +39,12 @@ class PlayerChromeController extends ChangeNotifier implements ValueListenable<b
   bool get controlsPresented => _controlsPresented;
   bool get contentStripVisible => _contentStripVisible;
   bool isHeld(PlayerChromeHold hold) => _holds.contains(hold);
+
+  /// While a drag is choosing a position — a timeline scrub or a touch
+  /// swipe-seek — the centre transport controls step aside so the picture
+  /// being sought through stays clear. The timeline and header stay put.
+  bool get transportControlsSuppressed =>
+      _holds.contains(PlayerChromeHold.scrub) || _holds.contains(PlayerChromeHold.swipeSeek);
   bool get pendingPlayPauseFocus => _pendingPlayPauseFocus;
 
   /// [directionalNavigation] marks a D-pad / keyboard-driven viewer: the
@@ -233,13 +239,16 @@ class PlayerChromeController extends ChangeNotifier implements ValueListenable<b
     _hideTimer = null;
   }
 
-  void hold(PlayerChromeHold hold) {
+  /// Pin the chrome's current visibility while [hold] lasts. [reveal] also
+  /// raises hidden chrome; without it, hidden chrome stays hidden and visible
+  /// chrome merely stops auto-hiding.
+  void hold(PlayerChromeHold hold, {bool reveal = true}) {
     if (!_holds.add(hold)) return;
     cancelAutoHide();
-    if (!_controlsVisible) {
+    if (reveal) {
       _controlsVisible = true;
+      _controlsPresented = true;
     }
-    _controlsPresented = true;
     notifyListeners();
   }
 

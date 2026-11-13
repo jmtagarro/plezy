@@ -17,11 +17,14 @@ import 'package:plezy/services/settings_service.dart';
 import 'package:plezy/services/video_volume_controller.dart';
 import 'package:plezy/utils/platform_detector.dart';
 import 'package:plezy/watch_together/providers/watch_together_provider.dart';
+import 'package:plezy/widgets/video_controls/mobile_video_controls.dart';
 import 'package:plezy/widgets/video_controls/player_chrome_controller.dart';
 import 'package:plezy/widgets/video_controls/video_controls.dart';
+import 'package:plezy/widgets/video_controls/widgets/circular_control_button.dart';
 import 'package:plezy/widgets/video_controls/widgets/double_tap_feedback.dart';
 import 'package:plezy/widgets/video_controls/widgets/player_toast_indicator.dart';
 import 'package:plezy/widgets/video_controls/widgets/timeline_slider.dart';
+import 'package:plezy/widgets/video_controls/widgets/video_timeline_bar.dart';
 
 import '../test_helpers/media_items.dart';
 import '../test_helpers/prefs.dart';
@@ -647,8 +650,155 @@ void main() {
         await settle(tester);
       });
     });
+
+    group('keeps the picture clear', () {
+      testWidgets('a swipe that starts with the chrome hidden keeps it hidden', (tester) async {
+        await pumpControls(tester);
+
+        final gesture = await lockedSwipe(tester);
+        await gesture.moveTo(at(tester, 620, 300));
+        await tester.pump(const Duration(milliseconds: 300));
+
+        expect(chrome.controlsVisible, isFalse);
+        expect(find.byType(MobileVideoControls), findsNothing, reason: 'no chrome, only the readout');
+        expect(find.text('10:14 / 45:00'), findsOneWidget);
+
+        await gesture.up();
+        await tester.pump(kDoubleTapTimeout + const Duration(milliseconds: 50));
+        expect(chrome.controlsVisible, isFalse);
+        expect(chrome.isHeld(PlayerChromeHold.swipeSeek), isFalse);
+        await settle(tester);
+      });
+
+      testWidgets('a cancelled swipe from hidden chrome leaves it hidden', (tester) async {
+        await pumpControls(tester);
+
+        final gesture = await lockedSwipe(tester);
+        await gesture.moveTo(at(tester, 620, 300));
+        await tester.pump();
+        await gesture.cancel();
+        await tester.pump(kDoubleTapTimeout + const Duration(milliseconds: 50));
+
+        expect(chrome.controlsVisible, isFalse);
+        expect(chrome.isHeld(PlayerChromeHold.swipeSeek), isFalse);
+        await settle(tester);
+      });
+
+      testWidgets('with the chrome up, the transport controls step aside until release', (tester) async {
+        await pumpControls(tester, chromeVisible: true);
+        expect(transportOpacity(tester), 1.0);
+
+        final gesture = await lockedSwipe(tester, y: 220);
+        await gesture.moveTo(at(tester, 620, 220));
+        await tester.pump(const Duration(milliseconds: 300));
+
+        expect(transportOpacity(tester), 0.0);
+        expect(chromeLayerOpacity(tester, find.byType(TimelineSlider)), 1.0, reason: 'the timeline stays');
+        expect(chrome.controlsVisible, isTrue);
+
+        await gesture.up();
+        await tester.pump(const Duration(milliseconds: 300));
+        expect(transportOpacity(tester), 1.0);
+        expect(chrome.controlsVisible, isTrue);
+        await settle(tester);
+      });
+
+      testWidgets('with the chrome up, a cancelled swipe brings the transport controls back', (tester) async {
+        await pumpControls(tester, chromeVisible: true);
+
+        final gesture = await lockedSwipe(tester, y: 220);
+        await gesture.moveTo(at(tester, 620, 220));
+        await tester.pump();
+        expect(transportOpacity(tester), 0.0);
+
+        await gesture.cancel();
+        await tester.pump(const Duration(milliseconds: 300));
+        expect(transportOpacity(tester), 1.0);
+        expect(player.seeks, [const Duration(minutes: 10)], reason: 'still returns the previewed picture');
+        await settle(tester);
+      });
+
+      testWidgets('a held swipe keeps visible chrome from auto-hiding', (tester) async {
+        await pumpControls(tester, chromeVisible: true);
+        chrome.restartAutoHideForCurrentPlaybackState();
+
+        final gesture = await lockedSwipe(tester, y: 220);
+        await gesture.moveTo(at(tester, 620, 220));
+        await tester.pump(const Duration(seconds: 10));
+        expect(chrome.controlsVisible, isTrue);
+
+        await gesture.up();
+        await tester.pump();
+        await settle(tester);
+      });
+    });
+  });
+
+  group('timeline scrub keeps the picture clear', () {
+    Future<TestGesture> startScrub(WidgetTester tester) async {
+      await pumpControls(tester, chromeVisible: true);
+      final rect = tester.getRect(find.byType(TimelineSlider));
+      final gesture = await tester.startGesture(rect.center);
+      await tester.pump();
+      await gesture.moveTo(rect.center + const Offset(30, 0));
+      await tester.pump();
+      await gesture.moveTo(rect.center + const Offset(150, 0));
+      await tester.pump(const Duration(milliseconds: 300));
+      return gesture;
+    }
+
+    testWidgets('the transport controls step aside while the timeline stays', (tester) async {
+      final gesture = await startScrub(tester);
+
+      expect(chrome.isHeld(PlayerChromeHold.scrub), isTrue);
+      expect(transportOpacity(tester), 0.0);
+      expect(chromeLayerOpacity(tester, find.byType(TimelineSlider)), 1.0);
+      final timeLabels = find.descendant(of: find.byType(VideoTimelineBar), matching: find.byType(Text));
+      expect(timeLabels, findsWidgets);
+      expect(chromeLayerOpacity(tester, timeLabels), 1.0, reason: 'the time labels stay');
+
+      // The scrub hold still keeps the chrome up however long the drag lasts.
+      await tester.pump(const Duration(seconds: 10));
+      expect(chrome.controlsVisible, isTrue);
+
+      await gesture.up();
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(chrome.isHeld(PlayerChromeHold.scrub), isFalse);
+      expect(transportOpacity(tester), 1.0);
+      await settle(tester);
+    });
+
+    testWidgets('a cancelled scrub brings the transport controls back', (tester) async {
+      final gesture = await startScrub(tester);
+      expect(transportOpacity(tester), 0.0);
+
+      await gesture.cancel();
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(chrome.isHeld(PlayerChromeHold.scrub), isFalse);
+      expect(transportOpacity(tester), 1.0);
+      await settle(tester);
+    });
+
+    testWidgets('a scrub needs no swipe-seek setting and raises no swipe readout', (tester) async {
+      final gesture = await startScrub(tester);
+      expect(settings.read(SettingsService.gestureSwipeSeek), isFalse);
+      expect(badge(), findsNothing);
+      await gesture.up();
+      await tester.pump(const Duration(milliseconds: 300));
+      await settle(tester);
+    });
   });
 }
+
+/// Target opacity of the nearest fade above [finder]: what that layer is
+/// animating to, independent of where the animation has got.
+double chromeLayerOpacity(WidgetTester tester, Finder finder) {
+  final fade = find.ancestor(of: finder.first, matching: find.byType(AnimatedOpacity)).first;
+  return tester.widget<AnimatedOpacity>(fade).opacity;
+}
+
+/// The centre previous / play-pause / next row.
+double transportOpacity(WidgetTester tester) => chromeLayerOpacity(tester, find.byType(CircularControlButton));
 
 class _InSessionWatchTogether extends WatchTogetherProvider {
   @override
