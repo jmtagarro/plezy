@@ -18,7 +18,9 @@ import 'package:plezy/media/library_query.dart';
 import 'package:plezy/media/media_backend.dart';
 import 'package:plezy/media/media_item.dart';
 import 'package:plezy/media/media_kind.dart';
+import 'package:plezy/media/media_part.dart';
 import 'package:plezy/media/media_server_client.dart';
+import 'package:plezy/media/media_version.dart';
 import 'package:plezy/media/server_capabilities.dart';
 import 'package:plezy/providers/multi_server_provider.dart';
 import 'package:plezy/screens/photo_sequence_viewer.dart';
@@ -993,6 +995,9 @@ void main() {
     final played = <String>[];
     final links = <PlayerSequenceLink>[];
     final failing = <String>{};
+
+    /// Pictures that do not load, by path, for items that still have others.
+    final failingPaths = <String>{};
     final gates = <String, Completer<void>>{};
 
     /// The sequence of the slideshow open, and the item it is on.
@@ -1003,12 +1008,13 @@ void main() {
       played.clear();
       links.clear();
       failing.clear();
+      failingPaths.clear();
       gates.clear();
       resetSharedPreferencesForTest(initialAsync: const {'photo_slideshow_seconds': 3, 'photo_clip_autoplay': false});
       await SettingsService.getInstance();
-      PhotoSequenceViewer.debugLoadsOverride = (item) async {
+      PhotoSequenceViewer.debugLoadsOverride = (item, path) async {
         await gates[item.id]?.future;
-        return !failing.contains(item.id);
+        return !failing.contains(item.id) && !failingPaths.contains(path);
       };
     });
     tearDown(() => PhotoSequenceViewer.debugLoadsOverride = null);
@@ -1290,9 +1296,8 @@ void main() {
       expect(current(), 'b', reason: 'going back passes over the photo that failed');
     });
 
-    testWidgets('pauses with the error after 5 failures in a row, and a photo that loads starts the count again', (
-      tester,
-    ) async {
+    testWidgets('pauses after 5 failures in a row ahead, without an error for the photo on screen, and a photo that '
+        'loads starts the count again', (tester) async {
       final items = [_photo('a'), for (var i = 0; i < 6; i++) _photo('f$i'), _photo('z')];
       failing.addAll([for (var i = 0; i < 6; i++) 'f$i']);
       await openShow(tester, items);
@@ -1300,18 +1305,81 @@ void main() {
       await wait(tester, 3);
       expect(current(), 'a');
       expect(_paused(), isTrue);
-      expect(
-        find.descendant(
-          of: find.byType(SnackBar),
-          matching: find.text(t.errors.unableToLoad(context: 'a')),
-        ),
-        findsOneWidget,
-      );
+      expect(find.byType(SnackBar), findsNothing, reason: 'a loaded; only the items ahead failed');
 
       await press(tester, LogicalKeyboardKey.enter);
       expect(_paused(), isFalse);
       await wait(tester, 3);
       expect(current(), 'z');
+    });
+
+    testWidgets('names the photo on screen when it is one of 5 failures in a row', (tester) async {
+      final items = [for (var i = 0; i < 6; i++) _photo('f$i'), _photo('z')];
+      failing.addAll([for (var i = 0; i < 6; i++) 'f$i']);
+      await openShow(tester, items);
+
+      await wait(tester, 2);
+      expect(current(), 'f0');
+      expect(_paused(), isTrue);
+      expect(
+        find.descendant(
+          of: find.byType(SnackBar),
+          matching: find.text(t.errors.unableToLoad(context: 'f0')),
+        ),
+        findsOneWidget,
+      );
+    });
+
+    group('a photo whose file does not load', () {
+      MediaItem withFile(String id) => _photo(id).copyWith(
+        mediaVersions: [
+          MediaVersion(
+            id: 'v-$id',
+            parts: [MediaPart(id: 'p-$id', streamPath: '/file/$id')],
+          ),
+        ],
+      );
+      final items = [for (var i = 0; i < 7; i++) withFile('p$i')];
+
+      testWidgets('is shown by its thumb, so the slideshow neither skips it nor pauses, and Previous goes back', (
+        tester,
+      ) async {
+        failingPaths.addAll([for (final item in items) '/file/${item.id}']);
+        await openShow(tester, items);
+
+        await wait(tester, 3);
+        expect(current(), 'p1');
+        expect(_paused(), isFalse);
+        expect(find.byType(SnackBar), findsNothing);
+        expect(tester.widget<VideoControlButton>(_barButton(Symbols.skip_previous_rounded)).onPressed, isNotNull);
+
+        await press(tester, LogicalKeyboardKey.arrowLeft);
+        expect(current(), 'p0');
+      });
+
+      testWidgets('nor its thumb is passed over', (tester) async {
+        failingPaths.addAll(['/file/p1', '/thumb/p1']);
+        await openShow(tester, items);
+
+        await wait(tester, 3);
+        expect(current(), 'p2');
+      });
+    });
+
+    testWidgets('a photo that failed ahead and is reached by hand is checked again, and stays on the way back once it '
+        'shows', (tester) async {
+      failing.add('b');
+      await openShow(tester, photos);
+      expect(current(), 'a');
+
+      failing.remove('b');
+      await press(tester, LogicalKeyboardKey.arrowRight);
+      expect(current(), 'b');
+      await wait(tester, 3);
+      expect(current(), 'c', reason: 'b loaded this time, so it had its full duration');
+
+      await press(tester, LogicalKeyboardKey.arrowLeft);
+      expect(current(), 'b');
     });
 
     group('clips', () {
@@ -1569,7 +1637,7 @@ void main() {
       gates.clear();
       resetSharedPreferencesForTest(initialAsync: const {'photo_slideshow_seconds': 3, 'photo_clip_autoplay': false});
       await SettingsService.getInstance();
-      PhotoSequenceViewer.debugLoadsOverride = (item) async {
+      PhotoSequenceViewer.debugLoadsOverride = (item, _) async {
         loaded.add(item.id);
         await gates[item.id]?.future;
         return true;

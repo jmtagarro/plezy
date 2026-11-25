@@ -286,10 +286,10 @@ class PhotoSequenceViewer extends StatefulWidget {
   @visibleForTesting
   static PlayClip? debugPlayClipOverride;
 
-  /// Replaces loading an item's picture in a slideshow, and reports whether
-  /// it loaded.
+  /// Replaces loading one of an item's pictures, the one at [path], in a
+  /// slideshow, and reports whether it loaded.
   @visibleForTesting
-  static Future<bool> Function(MediaItem item)? debugLoadsOverride;
+  static Future<bool> Function(MediaItem item, String path)? debugLoadsOverride;
 
   @override
   State<PhotoSequenceViewer> createState() => _PhotoSequenceViewerState();
@@ -514,9 +514,13 @@ class _PhotoSequenceViewerState extends State<PhotoSequenceViewer> {
     _skipTimer?.cancel();
     _lookAhead();
     final item = _sequence.photo;
-    if (_isFailed(item)) return _scheduleSkip();
-    // Reached by hand or first shown, so not loaded ahead: check it now.
-    if (!_loaded.contains(item.globalKey)) unawaited(_checkShown(item, _generation));
+    // Reached by hand or first shown, so not loaded ahead, or reached by hand
+    // although it failed ahead: check it now, as the viewer loads it again.
+    // It stays on the way back if it shows this time.
+    if (!_loaded.contains(item.globalKey)) {
+      _failed.remove(item.globalKey);
+      unawaited(_checkShown(item, _generation));
+    }
     if (item.kind == MediaKind.clip) {
       // A paused slideshow leaves a clip moved to by hand on its page.
       if (!_paused) unawaited(_play(item));
@@ -588,18 +592,35 @@ class _PhotoSequenceViewerState extends State<PhotoSequenceViewer> {
     }
   }
 
-  /// Loads and decodes the screen-sized picture of [item], and reports
-  /// whether it loaded. A clip whose picture fails can still play.
+  /// Loads and decodes the screen-sized picture of [item] the way the viewer
+  /// shows it, its file or else its thumb, and reports whether one loaded. A
+  /// clip whose picture fails can still play.
   Future<bool> _loads(MediaItem item) async {
+    for (final path in PhotoViewerScreen.imagePathsOf(item)) {
+      if (await _loadsImage(item, path)) return true;
+      if (!mounted) return false;
+    }
+    return item.kind == MediaKind.clip;
+  }
+
+  Future<bool> _loadsImage(MediaItem item, String path) async {
     final override = PhotoSequenceViewer.debugLoadsOverride;
-    if (override != null) return await override(item) || item.kind == MediaKind.clip;
+    if (override != null) return override(item, path);
     final edge = _imageEdge;
     if (edge == null) return true;
-    final image = _screenImageOf(item, edge);
-    if (image == null) return item.kind == MediaKind.clip;
+    final client = context.tryGetMediaClientForServer(serverIdOrNull(item.serverId));
+    final image = client == null ? null : PhotoViewerScreen.screenImage(client, path, edge);
+    if (image == null) return false;
     var loaded = true;
-    await precacheImage(image.image, context, onError: (error, _) => loaded = false);
-    return loaded || item.kind == MediaKind.clip;
+    await precacheImage(
+      image.image,
+      context,
+      onError: (error, _) {
+        loaded = false;
+        appLogger.d('Photo slideshow: $path of ${item.globalKey} did not load', error: error);
+      },
+    );
+    return loaded;
   }
 
   void _recordFailure(MediaItem item) {
@@ -642,6 +663,9 @@ class _PhotoSequenceViewerState extends State<PhotoSequenceViewer> {
     _slideTimer?.cancel();
     _skipTimer?.cancel();
     setState(() => _paused = true);
+    // Named only when it is the photo on screen that failed. A run of items
+    // ahead that would not load leaves the slideshow paused on one that did.
+    if (!_isFailed(_sequence.photo)) return;
     final title = _sequence.photo.title ?? _sequence.photo.parentTitle ?? '';
     showErrorSnackBar(context, t.errors.unableToLoad(context: title));
   }

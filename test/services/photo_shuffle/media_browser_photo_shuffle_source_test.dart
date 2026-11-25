@@ -185,4 +185,26 @@ void main() {
     expect(await source.loadItemAt(1), isNull);
     expect(source.length, 1);
   });
+
+  test('going back serves what was fetched, with no request', () async {
+    final server = _RandomItems([
+      ['a', 'b'],
+      ['c', 'd'],
+      ['e', 'f'],
+    ], total: 6);
+    final source = MediaBrowserPhotoShuffleSource(
+      client: testJellyfinClient(handler: server.handle),
+      target: album,
+      pageSize: 2,
+    );
+    await source.start();
+    await source.loadItemAt(5);
+    final reads = server.requests.length;
+
+    const order = ['a', 'b', 'c', 'd', 'e', 'f'];
+    for (var index = 5; index >= 0; index--) {
+      expect((await source.loadItemAt(index))?.id, order[index]);
+    }
+    expect(server.requests, hasLength(reads));
+  });
 }

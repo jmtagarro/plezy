@@ -55,6 +55,10 @@ class PhotoViewerScreen extends StatefulWidget {
     return (url: url, image: MediaImageHelper.serverArtworkProvider(imageUrl: url, memWidth: edge, memHeight: edge));
   }
 
+  /// The pictures the viewer tries for [photo], in order: its own file, then
+  /// its thumb, which a server can still serve when it cannot resize the file.
+  static List<String> imagePathsOf(MediaItem photo) => {photo.photoImagePath, photo.thumbPath}.nonNulls.toList();
+
   /// The photo's own title, or its album's when it has none.
   static String titleOf(MediaItem photo) {
     final title = photo.title;
@@ -295,14 +299,13 @@ class _PhotoViewerScreenState extends State<PhotoViewerScreen> {
   Widget _buildPhoto() {
     final client = context.tryGetMediaClientForServer(serverIdOrNull(widget.photo.serverId));
     if (client == null) return _buildError();
-    final imagePath = widget.photo.photoImagePath;
-    final thumbPath = widget.photo.thumbPath;
-    return _buildImage(
-      client,
-      imagePath,
-      onFailed: () => imagePath == thumbPath ? _buildError() : _buildImage(client, thumbPath, onFailed: _buildError),
-    );
+    return _buildFirstOf(client, PhotoViewerScreen.imagePathsOf(widget.photo));
   }
+
+  /// The first of [paths] that loads, or the load error when none does.
+  Widget _buildFirstOf(MediaServerClient client, List<String> paths) => paths.isEmpty
+      ? _buildError()
+      : _buildImage(client, paths.first, onFailed: () => _buildFirstOf(client, paths.sublist(1)));
 
   @override
   Widget build(BuildContext context) {
