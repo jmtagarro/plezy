@@ -812,7 +812,8 @@
     "previousItem": "",
     "nextItem": "",
     "playPhotoAlbum": "",
-    "backToShuffle": ""
+    "backToShuffle": "",
+    "playNamedPhotoAlbum": ""
   },
   "audioTracks": {
     "track": "音軌 ${n}"
@@ -1249,6 +1250,7 @@
   },
   "libraries": {
     "slideshowShuffleMode": "",
+    "slideshowShuffleAlbumMode": "",
     "slideshowAlbumMode": "",
     "photoPosition": "",
     "title": "媒體庫",

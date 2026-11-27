@@ -815,7 +815,8 @@
     "previousItem": "Previous",
     "nextItem": "Next",
     "playPhotoAlbum": "Play this album in order",
-    "backToShuffle": "Back to shuffle"
+    "backToShuffle": "Back to shuffle",
+    "playNamedPhotoAlbum": "Play ${album} in order"
   },
   "audioTracks": {
     "track": "Audio Track ${n}"
@@ -1254,6 +1255,7 @@
   },
   "libraries": {
     "slideshowShuffleMode": "Shuffle · ${scope}",
+    "slideshowShuffleAlbumMode": "Shuffle · ${scope} · ${album}",
     "slideshowAlbumMode": "Album · ${name} · ${index} / ${total}",
     "photoPosition": "${index} / ${total}",
     "title": "Libraries",

@@ -238,7 +238,7 @@ void main() {
       final calls = <String>[];
       final mode = ValueNotifier<SequenceMode?>(
         SequenceMode(
-          label: 'Shuffle · Holidays',
+          label: 'Shuffle · Holidays · Summer',
           album: 'Summer',
           onOpenAlbum: () => calls.add('album'),
           shuffling: true,
@@ -248,15 +248,16 @@ void main() {
       addTearDown(mode.dispose);
       await pumpControls(tester, desktop: false, sequenceNavigation: true, sequenceMode: mode);
 
-      expect(inBar(find.text('Shuffle · Holidays')), findsOneWidget);
-      await tester.tap(inBar(find.text('Summer')));
+      final albumButton = inBar(find.byTooltip(t.tooltips.playNamedPhotoAlbum(album: 'Summer')));
+      expect(inBar(find.text('Shuffle · Holidays · Summer')), findsOneWidget);
+      await tester.tap(albumButton);
       await tester.pump();
       expect(calls, ['album']);
 
       mode.value = SequenceMode(label: 'Album · Summer · 2 / 3', onToggleShuffle: () => calls.add('toggle'));
       await tester.pump();
       expect(inBar(find.text('Album · Summer · 2 / 3')), findsOneWidget);
-      expect(inBar(find.text('Summer')), findsNothing);
+      expect(albumButton, findsNothing);
       await tester.tap(inBar(find.byIcon(Symbols.shuffle_rounded)));
       await tester.pump();
       expect(calls, ['album', 'toggle']);
@@ -276,6 +277,11 @@ void main() {
         final play = tester.getCenter(inBar(button(t.videoControls.pauseButton)));
         expect(label.dy, moreOrLessEquals(play.dy, epsilon: 1), reason: 'the mode shares the row of the buttons');
         expect(size.height - tester.getRect(find.byType(SequenceControlBar)).top, lessThan(size.height / 3));
+        expect(
+          tester.getRect(find.byType(SequenceControlBar)),
+          Rect.fromLTRB(0, tester.getRect(find.byType(SequenceControlBar)).top, size.width, size.height),
+          reason: 'the bar keeps its own insets, the same as in the photo viewer',
+        );
         await finish(tester);
       });
     }
@@ -296,6 +302,8 @@ void main() {
       final play = tester.getCenter(inBar(button(t.videoControls.pauseButton)));
       expect(label.dy, lessThan(timeline.dy));
       expect(timeline.dy, lessThan(play.dy));
+      final bar = tester.getRect(find.byType(SequenceControlBar));
+      expect(bar, Rect.fromLTRB(0, bar.top, 412, 915), reason: 'the bar keeps its own insets, as in the photo viewer');
       await finish(tester);
     });
 

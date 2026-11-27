@@ -815,7 +815,8 @@
     "previousItem": "",
     "nextItem": "",
     "playPhotoAlbum": "",
-    "backToShuffle": ""
+    "backToShuffle": "",
+    "playNamedPhotoAlbum": ""
   },
   "audioTracks": {
     "track": "Traccia audio ${n}"
@@ -1254,6 +1255,7 @@
   },
   "libraries": {
     "slideshowShuffleMode": "",
+    "slideshowShuffleAlbumMode": "",
     "slideshowAlbumMode": "",
     "photoPosition": "",
     "title": "Librerie",

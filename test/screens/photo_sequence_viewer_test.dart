@@ -385,9 +385,20 @@ void main() {
       VoidCallback? pressed(IconData icon) => tester.widget<VideoControlButton>(_barButton(icon)).onPressed;
 
       expect(find.text('1 / 5'), findsOneWidget, reason: 'positions in the album, its albums included');
+      final bar = tester.getRect(find.byType(SequenceControlBar));
+      final screen = tester.getRect(find.byType(PhotoSequenceViewer));
+      expect(
+        bar,
+        Rect.fromLTRB(screen.left, bar.top, screen.right, screen.bottom),
+        reason: 'the bar keeps its own insets, the same as in the player',
+      );
       expect(pressed(Symbols.skip_previous_rounded), isNull);
-      expect(_barButton(Symbols.play_arrow_rounded), findsNothing, reason: 'nothing plays by itself here');
-      expect(_barButton(Symbols.pause_rounded), findsNothing);
+      expect(
+        _barButton(Symbols.play_arrow_rounded).hitTestable(),
+        findsNothing,
+        reason: 'nothing plays by itself here; the slot stays empty',
+      );
+      expect(_barButton(Symbols.pause_rounded).hitTestable(), findsNothing);
 
       await tester.tap(_barButton(Symbols.skip_next_rounded));
       await tester.pumpAndSettle();
@@ -1702,7 +1713,7 @@ void main() {
     String onScreen(WidgetTester tester) =>
         tester.widgetList<PhotoViewerScreen>(find.byType(PhotoViewerScreen)).last.photo.id;
 
-    Finder albumButton() => find.text('Summer');
+    Finder albumButton() => find.byTooltip(t.tooltips.playNamedPhotoAlbum(album: 'Summer'));
     Finder shuffleToggle() => find.byWidgetPredicate((widget) => widget is IconButton && widget.isSelected != null);
     bool shuffling(WidgetTester tester) => tester.widget<IconButton>(shuffleToggle()).isSelected!;
 
@@ -1727,9 +1738,13 @@ void main() {
       await openShuffle(tester);
 
       expect(find.text('x'), findsOneWidget);
-      expect(find.text('Shuffle · Holidays'), findsOneWidget);
+      expect(find.text('Shuffle · Holidays · Summer'), findsOneWidget);
       expect(albumButton(), findsOneWidget);
-      expect(find.text('Years'), findsNothing, reason: 'never a grandparent');
+      expect(
+        find.byTooltip(t.tooltips.playNamedPhotoAlbum(album: 'Years')),
+        findsNothing,
+        reason: 'never a grandparent',
+      );
       expect(shuffling(tester), isTrue);
 
       await wait(tester, 3);
@@ -1842,7 +1857,7 @@ void main() {
         await switchMode(tester, shuffleToggle());
         expect(onScreen(tester), 'x');
         expect(shuffling(tester), isTrue);
-        expect(find.text('Shuffle · Holidays'), findsOneWidget);
+        expect(find.text('Shuffle · Holidays · Summer'), findsOneWidget);
         expect(albumButton(), findsOneWidget);
 
         await wait(tester, 3);
@@ -1911,7 +1926,7 @@ void main() {
       expect(headerOpacity(tester), 0);
     });
 
-    testWidgets('on TV, Up focuses Back, Down the bar, whose rows Left, Right, Up and Down move through', (
+    testWidgets('on TV, Up focuses Back, Down the bar, whose row Left and Right move through, and Up leaves', (
       tester,
     ) async {
       await TvDetectionService.getInstance(forceTv: true);
@@ -1933,34 +1948,41 @@ void main() {
       final path = <String?>[];
       for (final key in [
         LogicalKeyboardKey.arrowDown,
-        LogicalKeyboardKey.arrowUp,
+        LogicalKeyboardKey.arrowLeft,
         LogicalKeyboardKey.arrowLeft,
         LogicalKeyboardKey.arrowLeft,
         LogicalKeyboardKey.arrowRight,
         LogicalKeyboardKey.arrowRight,
-        LogicalKeyboardKey.arrowDown,
+        LogicalKeyboardKey.arrowRight,
+        LogicalKeyboardKey.arrowRight,
+        LogicalKeyboardKey.arrowRight,
         LogicalKeyboardKey.arrowLeft,
-        LogicalKeyboardKey.arrowUp,
+        LogicalKeyboardKey.arrowLeft,
+        LogicalKeyboardKey.arrowLeft,
+        LogicalKeyboardKey.arrowLeft,
       ]) {
         await press(tester, key);
         path.add(primaryFocus()?.debugLabel);
       }
       expect(path, [
         'sequence_bar_play_pause',
-        'sequence_bar_shuffle',
+        'sequence_bar_previous',
         'sequence_bar_album',
         'sequence_bar_album',
+        'sequence_bar_previous',
+        'sequence_bar_play_pause',
+        'sequence_bar_next',
         'sequence_bar_shuffle',
         'sequence_bar_shuffle',
+        'sequence_bar_next',
         'sequence_bar_play_pause',
         'sequence_bar_previous',
-        'sequence_bar_shuffle',
+        'sequence_bar_album',
       ]);
       expect(onScreen(tester), 'x', reason: 'moving through the bar does not move the slideshow');
       await wait(tester, 10);
       expect(headerOpacity(tester), 1, reason: 'the bars stay while they have focus');
 
-      await press(tester, LogicalKeyboardKey.arrowLeft);
       await press(tester, LogicalKeyboardKey.enter);
       expect(find.text('Album · Summer · 4 / 5'), findsOneWidget);
       expect(primaryFocus()?.debugLabel, 'sequence_bar_shuffle', reason: 'the album button gave way');
@@ -1979,11 +2001,13 @@ void main() {
       expect(headerOpacity(tester), 0);
 
       await press(tester, LogicalKeyboardKey.arrowDown);
-      await press(tester, LogicalKeyboardKey.arrowUp);
+      expect(primaryFocus()?.debugLabel, 'sequence_bar_play_pause');
+      await press(tester, LogicalKeyboardKey.arrowRight);
+      await press(tester, LogicalKeyboardKey.arrowRight);
       expect(primaryFocus()?.debugLabel, 'sequence_bar_shuffle');
       await press(tester, LogicalKeyboardKey.enter);
       expect(onScreen(tester), 'x');
-      expect(find.text('Shuffle · Holidays'), findsOneWidget);
+      expect(find.text('Shuffle · Holidays · Summer'), findsOneWidget);
 
       await press(tester, LogicalKeyboardKey.escape);
       expect(find.byType(PhotoSequenceViewer), findsNothing, reason: 'Back ends the whole slideshow');
@@ -2006,7 +2030,7 @@ void main() {
         },
       );
       expect(find.byType(_StandInPlayer), findsOneWidget);
-      expect(link.mode.value?.label, 'Shuffle · Holidays');
+      expect(link.mode.value?.label, 'Shuffle · Holidays · Summer');
       expect(link.mode.value?.album, 'Summer');
 
       link.mode.value!.onOpenAlbum!();
@@ -2018,7 +2042,7 @@ void main() {
 
       link.mode.value!.onToggleShuffle!();
       await tester.pumpAndSettle();
-      expect(link.mode.value?.label, 'Shuffle · Holidays');
+      expect(link.mode.value?.label, 'Shuffle · Holidays · Summer');
       link.mode.value!.onOpenAlbum!();
       await tester.pumpAndSettle();
 
@@ -2044,7 +2068,7 @@ void main() {
       await tester.tap(albumButton());
       await wait(tester, 5);
       expect(onScreen(tester), 'x');
-      expect(find.text('Shuffle · Holidays'), findsOneWidget, reason: 'still loading the page with the item');
+      expect(find.text('Shuffle · Holidays · Summer'), findsOneWidget, reason: 'still loading the page with the item');
 
       xPage.complete();
       await tester.pumpAndSettle();

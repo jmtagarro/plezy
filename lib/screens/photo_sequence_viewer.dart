@@ -1031,13 +1031,15 @@ class _PhotoSequenceViewerState extends State<PhotoSequenceViewer> {
     final albumMode = _albumMode;
     final album = albumMode == null ? _album : null;
     return SequenceMode(
-      label: albumMode == null
-          ? t.libraries.slideshowShuffleMode(scope: shuffle.scope)
-          : t.libraries.slideshowAlbumMode(
+      label: albumMode != null
+          ? t.libraries.slideshowAlbumMode(
               name: albumMode.album.title,
               index: _sequence.index + 1,
               total: albumMode.total,
-            ),
+            )
+          : album == null
+          ? t.libraries.slideshowShuffleMode(scope: shuffle.scope)
+          : t.libraries.slideshowShuffleAlbumMode(scope: shuffle.scope, album: album.title),
       album: album?.title,
       onOpenAlbum: album == null ? null : _openAlbumPressed,
       shuffling: albumMode == null,
@@ -1142,19 +1144,18 @@ class _PhotoSequenceViewerState extends State<PhotoSequenceViewer> {
             colors: [Colors.black54, Colors.transparent],
           ),
         ),
-        child: SafeArea(
-          top: false,
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(16, 24, 16, 8),
-            child: SequenceControlBar(
-              playing: _showRunning && !_paused,
-              onPlayPause: widget.slideshow && _showRunning ? _togglePause : null,
-              showPlayPause: widget.slideshow,
-              onPrevious: _previousEntry == null ? null : _goPrevious,
-              onNext: _nextEntry == null ? null : _goNext,
-              mode: _barMode,
-              focus: _barFocus,
-            ),
+        // Room for the gradient. The bar keeps its own distance from the
+        // edges, the same as over a clip in the player.
+        child: Padding(
+          padding: const EdgeInsets.only(top: 24),
+          child: SequenceControlBar(
+            playing: _showRunning && !_paused,
+            onPlayPause: widget.slideshow && _showRunning ? _togglePause : null,
+            showPlayPause: widget.slideshow,
+            onPrevious: _previousEntry == null ? null : _goPrevious,
+            onNext: _nextEntry == null ? null : _goNext,
+            mode: _barMode,
+            focus: _barFocus,
           ),
         ),
       ),

@@ -2272,6 +2272,9 @@ class Translations$tooltips$en {
 
 	/// en: 'Back to shuffle'
 	String get backToShuffle => 'Back to shuffle';
+
+	/// en: 'Play ${album} in order'
+	String playNamedPhotoAlbum({required Object album}) => 'Play ${album} in order';
 }
 
 // Path: audioTracks
@@ -3449,6 +3452,9 @@ class Translations$libraries$en {
 
 	/// en: 'Shuffle · ${scope}'
 	String slideshowShuffleMode({required Object scope}) => 'Shuffle · ${scope}';
+
+	/// en: 'Shuffle · ${scope} · ${album}'
+	String slideshowShuffleAlbumMode({required Object scope, required Object album}) => 'Shuffle · ${scope} · ${album}';
 
 	/// en: 'Album · ${name} · ${index} / ${total}'
 	String slideshowAlbumMode({required Object name, required Object index, required Object total}) => 'Album · ${name} · ${index} / ${total}';
@@ -8920,6 +8926,7 @@ extension on Translations {
 			'tooltips.nextItem' => 'Next',
 			'tooltips.playPhotoAlbum' => 'Play this album in order',
 			'tooltips.backToShuffle' => 'Back to shuffle',
+			'tooltips.playNamedPhotoAlbum' => ({required Object album}) => 'Play ${album} in order',
 			'audioTracks.track' => ({required Object n}) => 'Audio Track ${n}',
 			'videoControls.audioLabel' => 'Audio',
 			'videoControls.subtitlesLabel' => 'Subtitles',
@@ -9180,9 +9187,9 @@ extension on Translations {
 			'profiles.borrowFromProfile' => ({required Object displayName}) => 'From ${displayName}',
 			'profiles.borrowConnectionBorrowed' => 'Connection borrowed.',
 			'profiles.borrowFailed' => 'Failed to borrow connection.',
-			'profiles.incorrectPin' => 'Incorrect PIN.',
 			_ => null,
 		} ?? switch (path) {
+			'profiles.incorrectPin' => 'Incorrect PIN.',
 			'profiles.incorrectPinTryAgain' => 'Incorrect PIN. Please try again.',
 			'profiles.sourceProfileMissingParentAccount' => 'Source profile is missing its parent account.',
 			'profiles.failedToLoadHomeUsers' => 'Could not load your Plex Home users. Check your connection and try again.',
@@ -9313,6 +9320,7 @@ extension on Translations {
 			'errors.reasonCancelled' => 'the request was cancelled',
 			'errors.reasonUnexpected' => 'an unexpected error occurred',
 			'libraries.slideshowShuffleMode' => ({required Object scope}) => 'Shuffle · ${scope}',
+			'libraries.slideshowShuffleAlbumMode' => ({required Object scope, required Object album}) => 'Shuffle · ${scope} · ${album}',
 			'libraries.slideshowAlbumMode' => ({required Object name, required Object index, required Object total}) => 'Album · ${name} · ${index} / ${total}',
 			'libraries.photoPosition' => ({required Object index, required Object total}) => '${index} / ${total}',
 			'libraries.title' => 'Libraries',
@@ -9693,10 +9701,10 @@ extension on Translations {
 			'liveTv.alreadyScheduled' => 'This program is already scheduled',
 			'liveTv.dvrAdminRequired' => 'DVR settings require an admin account',
 			'liveTv.recordingFailed' => 'Couldn\'t schedule recording',
-			'liveTv.recordingTargetMissing' => 'Couldn\'t determine recording library',
-			'liveTv.recordNotAvailable' => 'Recording not available for this program',
 			_ => null,
 		} ?? switch (path) {
+			'liveTv.recordingTargetMissing' => 'Couldn\'t determine recording library',
+			'liveTv.recordNotAvailable' => 'Recording not available for this program',
 			'liveTv.recordingCancelled' => 'Recording canceled',
 			'liveTv.recordingRuleDeleted' => 'Recording rule deleted',
 			'liveTv.processRecordingRules' => 'Re-evaluate rules',
@@ -10207,10 +10215,10 @@ extension on Translations {
 			'performanceOverlay.transfer' => 'Transfer',
 			'performanceOverlay.renderFps' => 'Render FPS',
 			'performanceOverlay.displayFps' => 'Display FPS',
-			'performanceOverlay.avSync' => 'A/V Sync',
-			'performanceOverlay.dropped' => 'Dropped',
 			_ => null,
 		} ?? switch (path) {
+			'performanceOverlay.avSync' => 'A/V Sync',
+			'performanceOverlay.dropped' => 'Dropped',
 			'performanceOverlay.dvRpus' => 'DV RPUs',
 			'performanceOverlay.dvRpuAverage' => 'DV RPU Avg',
 			'performanceOverlay.dvSampleAverage' => 'DV Sample Avg',

@@ -477,43 +477,38 @@ class _MobileVideoControlsState extends State<MobileVideoControls> with SingleTi
     );
   }
 
+  /// The bar keeps its own distance from the edges, the same as over a photo
+  /// in the photo viewer.
   Widget _buildSequenceBar(BuildContext context) {
-    return _conditionalSafeArea(
-      context: context,
-      top: false,
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-        child: _withSequenceMode(
-          (mode) => PlayPauseStreamBuilder(
+    return _withSequenceMode(
+      (mode) => PlayPauseStreamBuilder(
+        player: widget.player,
+        builder: (context, isPlaying) => SequenceControlBar(
+          playing: isPlaying,
+          mode: mode,
+          onPlayPause: !widget.canControl
+              ? null
+              : () {
+                  widget.onPlayPause();
+                  if (isPlaying) {
+                    widget.onCancelAutoHide?.call();
+                  } else {
+                    widget.onStartAutoHide?.call();
+                  }
+                },
+          onPrevious: widget.onPrevious,
+          onNext: widget.onNext,
+          seek: VideoTimelineBar(
             player: widget.player,
-            builder: (context, isPlaying) => SequenceControlBar(
-              playing: isPlaying,
-              mode: mode,
-              onPlayPause: !widget.canControl
-                  ? null
-                  : () {
-                      widget.onPlayPause();
-                      if (isPlaying) {
-                        widget.onCancelAutoHide?.call();
-                      } else {
-                        widget.onStartAutoHide?.call();
-                      }
-                    },
-              onPrevious: widget.onPrevious,
-              onNext: widget.onNext,
-              seek: VideoTimelineBar(
-                player: widget.player,
-                chapters: widget.chapters,
-                chaptersLoaded: widget.chaptersLoaded,
-                showChapterMarkersOnTimeline: widget.showChapterMarkersOnTimeline,
-                onSeek: widget.onSeek,
-                onSeekEnd: widget.onSeekEnd,
-                onScrubStart: widget.onScrubStart,
-                onScrubEnd: widget.onScrubEnd,
-                enabled: widget.canControl,
-                thumbnailDataBuilder: widget.thumbnailDataBuilder,
-              ),
-            ),
+            chapters: widget.chapters,
+            chaptersLoaded: widget.chaptersLoaded,
+            showChapterMarkersOnTimeline: widget.showChapterMarkersOnTimeline,
+            onSeek: widget.onSeek,
+            onSeekEnd: widget.onSeekEnd,
+            onScrubStart: widget.onScrubStart,
+            onScrubEnd: widget.onScrubEnd,
+            enabled: widget.canControl,
+            thumbnailDataBuilder: widget.thumbnailDataBuilder,
           ),
         ),
       ),
