@@ -153,7 +153,12 @@ extension _VideoPlayerErrorMethods on VideoPlayerScreenState {
   /// a moment, then the player closes and reports it to the sequence.
   void _leaveSequenceAfterFailure() {
     final link = widget.sequenceLink;
-    if (link == null || !link.leavesOnFailure) return;
+    if (link == null) return;
+    appLogger.d(
+      'Photo clip autoplay: ratingKey=${_currentMetadata.id}: the player could not open it: $_playbackFailureMessage '
+      '(leaves the sequence: ${link.leavesOnFailure})',
+    );
+    if (!link.leavesOnFailure) return;
     link.markFailed();
     Timer(PlayerSequenceLink.failureNoticeDuration, () {
       if (!mounted || _shuttingDown || _playbackFailureMessage == null) return;

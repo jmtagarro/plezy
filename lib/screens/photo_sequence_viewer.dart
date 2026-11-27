@@ -351,6 +351,9 @@ class _PhotoSequenceViewerState extends State<PhotoSequenceViewer> {
   /// [PhotoSequenceViewer.clipAutoplayDelay].
   Timer? _clipAutoplay;
 
+  /// The clip [_clipAutoplay] waits to play.
+  MediaItem? _clipAutoplayFor;
+
   /// The clip whose autoplay waits for the arrow key still held down.
   String? _clipAutoplayAfterKeyUp;
 
@@ -396,10 +399,21 @@ class _PhotoSequenceViewerState extends State<PhotoSequenceViewer> {
     } else {
       _sequence.onShown?.call(_sequence.index);
     }
+    if (_sequence.photo.kind == MediaKind.clip) {
+      _logClip(
+        _sequence.photo,
+        'opened on it (slideshow: ${widget.slideshow}, '
+        'autoplayInitialClip: ${widget.autoplayInitialClip}, autoplay setting: $_clipsAutoplay)',
+      );
+    }
     if (widget.autoplayInitialClip && _clipsAutoplay && _sequence.photo.kind == MediaKind.clip) {
       final clip = _sequence.photo;
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted && _sequence.photo.globalKey == clip.globalKey) unawaited(_play(clip));
+        if (!mounted) return _logClip(clip, 'not played as the first item: the viewer closed before its first frame');
+        if (_sequence.photo.globalKey != clip.globalKey) {
+          return _logClip(clip, 'not played as the first item: moved to ${_sequence.photo.id} before its first frame');
+        }
+        unawaited(_play(clip, via: 'the first item, autoplayInitialClip'));
       });
     }
   }
@@ -509,7 +523,10 @@ class _PhotoSequenceViewerState extends State<PhotoSequenceViewer> {
   void _arrive() {
     _sequence.onShown?.call(_sequence.index);
     _refreshAlbum();
-    if (!_showRunning) return;
+    if (!_showRunning) {
+      if (_sequence.photo.kind == MediaKind.clip) _logClip(_sequence.photo, 'arrived, but the slideshow has ended');
+      return;
+    }
     _slideTimer?.cancel();
     _skipTimer?.cancel();
     _lookAhead();
@@ -523,7 +540,11 @@ class _PhotoSequenceViewerState extends State<PhotoSequenceViewer> {
     }
     if (item.kind == MediaKind.clip) {
       // A paused slideshow leaves a clip moved to by hand on its page.
-      if (!_paused) unawaited(_play(item));
+      if (_paused) {
+        _logClip(item, 'slideshow arrived on it while paused, so it stays on its page');
+      } else {
+        unawaited(_play(item, via: 'slideshow arrival'));
+      }
     } else {
       _startSlideTimer();
     }
@@ -557,10 +578,25 @@ class _PhotoSequenceViewerState extends State<PhotoSequenceViewer> {
       if (mounted && generation == _generation) _pauseForFailures();
       return;
     }
-    if (!mounted || generation != _generation || !_showRunning || _paused || _switching) return;
+    if (!mounted || generation != _generation || !_showRunning || _paused || _switching) {
+      if (entry != null && entry.photo.kind == MediaKind.clip) {
+        _logClip(
+          entry.photo,
+          'ready, but the slideshow does not move to it (mounted: $mounted, '
+          'moved meanwhile: ${generation != _generation}, running: $_showRunning, paused: $_paused, '
+          'switching album: $_switching)',
+        );
+      }
+      return;
+    }
     // A move by hand under way arrives on its own; should it go nowhere, the
     // slideshow tries again after another duration.
-    if (_moving) return _startSlideTimer();
+    if (_moving) {
+      if (entry != null && entry.photo.kind == MediaKind.clip) {
+        _logClip(entry.photo, 'ready, but a move by hand is under way, so the slideshow does not move to it');
+      }
+      return _startSlideTimer();
+    }
     if (entry == null) {
       // An album only ends when the user leaves it; with nothing else to
       // show, or a page that would not load, it stays and tries again.
@@ -580,7 +616,10 @@ class _PhotoSequenceViewerState extends State<PhotoSequenceViewer> {
     while (true) {
       final entry = await _sequence.neighbour(from, 1, skip: _isFailed);
       if (entry == null || !mounted || generation != _generation) return entry;
+      final clip = entry.photo.kind == MediaKind.clip;
+      if (clip) _logClip(entry.photo, 'next in the slideshow; waiting for its picture before moving to it');
       if (await _loads(entry.photo)) {
+        if (clip) _logClip(entry.photo, 'ready to move to (moved meanwhile: ${generation != _generation})');
         _failureRun = 0;
         _loaded.add(entry.photo.globalKey);
         return entry;
@@ -682,7 +721,7 @@ class _PhotoSequenceViewerState extends State<PhotoSequenceViewer> {
       if (_isFailed(_sequence.photo)) {
         _scheduleSkip();
       } else if (_sequence.photo.kind == MediaKind.clip) {
-        unawaited(_play(_sequence.photo));
+        unawaited(_play(_sequence.photo, via: 'resuming the slideshow'));
       } else {
         _startSlideTimer();
       }
@@ -758,24 +797,62 @@ class _PhotoSequenceViewerState extends State<PhotoSequenceViewer> {
   /// does not rearm it, so the clip does not play again until the viewer
   /// moves back to it.
   void _scheduleClipAutoplay() {
-    _clipAutoplay?.cancel();
-    _clipAutoplay = null;
-    _clipAutoplayAfterKeyUp = null;
     final clip = _sequence.photo;
-    if (clip.kind != MediaKind.clip || !_clipsAutoplay) return;
+    _cancelClipAutoplay('moved to ${clip.id} before it fired');
+    final waitingForKeyUp = _clipAutoplayAfterKeyUp;
+    if (waitingForKeyUp != null) {
+      appLogger.d(
+        'Photo clip autoplay: globalKey=$waitingForKeyUp: no longer waits for the arrow key, moved to ${clip.id}',
+      );
+    }
+    _clipAutoplayAfterKeyUp = null;
+    if (clip.kind != MediaKind.clip) return;
+    if (!_clipsAutoplay) return _logClip(clip, 'moved to it by hand; autoplay is off in the settings');
+    _startClipAutoplay(clip, 'moved to it by hand');
+  }
+
+  void _startClipAutoplay(MediaItem clip, String why) {
+    _logClip(clip, '$why; ${PhotoSequenceViewer.clipAutoplayDelay.inMilliseconds} ms timer started');
+    _clipAutoplayFor = clip;
     _clipAutoplay = Timer(PhotoSequenceViewer.clipAutoplayDelay, () => _autoplayClip(clip));
   }
 
+  /// Cancels the autoplay timer still waiting, if any, saying [why].
+  void _cancelClipAutoplay(String why) {
+    final waiting = _clipAutoplayFor;
+    if (waiting != null && (_clipAutoplay?.isActive ?? false)) _logClip(waiting, 'timer cancelled: $why');
+    _clipAutoplay?.cancel();
+    _clipAutoplay = null;
+    _clipAutoplayFor = null;
+  }
+
+  /// Every decision on the way from a clip to its player, so a clip that
+  /// does not play by itself can be traced. Debug level.
+  static void _logClip(MediaItem clip, String decision) =>
+      appLogger.d('Photo clip autoplay: ratingKey=${clip.id}: $decision');
+
   void _autoplayClip(MediaItem clip) {
     _clipAutoplay = null;
-    if (!mounted || _sequence.photo.globalKey != clip.globalKey) return;
-    if (ModalRoute.of(context)?.isCurrent == false) return;
+    _clipAutoplayFor = null;
+    if (!mounted) return _logClip(clip, 'timer fired, but the viewer is gone');
+    if (_sequence.photo.globalKey != clip.globalKey) {
+      return _logClip(clip, 'timer fired, but the viewer shows ${_sequence.photo.id}');
+    }
+    final route = ModalRoute.of(context);
+    if (route?.isCurrent == false) {
+      return _logClip(
+        clip,
+        'timer fired, but the viewer route is not current (active: ${route!.isActive}), so it does not play',
+      );
+    }
     // An arrow key held down is on its way somewhere else.
-    if (HardwareKeyboard.instance.logicalKeysPressed.any((key) => key.isDpadDirection)) {
+    final held = HardwareKeyboard.instance.logicalKeysPressed.where((key) => key.isDpadDirection).toList();
+    if (held.isNotEmpty) {
+      _logClip(clip, 'timer fired with ${held.map((key) => key.keyLabel).join(', ')} held; waits for the key up');
       _clipAutoplayAfterKeyUp = clip.globalKey;
       return;
     }
-    unawaited(_play(clip));
+    unawaited(_play(clip, via: 'the autoplay timer'));
   }
 
   bool _handleHardwareKey(KeyEvent event) {
@@ -784,8 +861,7 @@ class _PhotoSequenceViewerState extends State<PhotoSequenceViewer> {
         _clipAutoplayAfterKeyUp == _sequence.photo.globalKey &&
         !HardwareKeyboard.instance.logicalKeysPressed.any((key) => key.isDpadDirection)) {
       _clipAutoplayAfterKeyUp = null;
-      final clip = _sequence.photo;
-      _clipAutoplay = Timer(PhotoSequenceViewer.clipAutoplayDelay, () => _autoplayClip(clip));
+      _startClipAutoplay(_sequence.photo, 'arrow keys released');
     }
     return false;
   }
@@ -810,9 +886,8 @@ class _PhotoSequenceViewerState extends State<PhotoSequenceViewer> {
   /// Plays [clip] in the player, and stays on its page for when the player
   /// closes or the clip ends. Next or previous in the player close it and
   /// move the sequence; a clip moved to that way plays at once.
-  Future<void> _play(MediaItem clip) async {
-    _clipAutoplay?.cancel();
-    _clipAutoplay = null;
+  Future<void> _play(MediaItem clip, {required String via}) async {
+    _cancelClipAutoplay('played by $via first');
     _clipAutoplayAfterKeyUp = null;
     // Left for the garbage collector rather than disposed: the player may
     // still be letting go of it after its route has closed.
@@ -823,29 +898,44 @@ class _PhotoSequenceViewerState extends State<PhotoSequenceViewer> {
     );
     link.mode.value = _barMode;
     _playerLink = link;
+    final route = ModalRoute.of(context);
+    _logClip(clip, 'launching the player, by $via (viewer route current: ${route?.isCurrent})');
+    final launched = Stopwatch()..start();
     try {
       final playClip = widget.playClip ?? PhotoSequenceViewer.debugPlayClipOverride;
       if (playClip != null) {
         await playClip(context, clip, link);
       } else {
-        await navigateToVideoPlayer(context, metadata: clip, sequenceLink: link);
+        final result = await navigateToVideoPlayer(context, metadata: clip, sequenceLink: link);
+        // Null also when the launcher declined to open the player; its own
+        // debug line says why.
+        _logClip(clip, 'the player returned $result after ${launched.elapsedMilliseconds} ms');
       }
     } catch (error, stackTrace) {
-      appLogger.w('Photo viewer: the clip did not play', error: error, stackTrace: stackTrace);
+      appLogger.w('Photo viewer: the clip ${clip.id} did not play', error: error, stackTrace: stackTrace);
     } finally {
       if (identical(_playerLink, link)) _playerLink = null;
     }
-    if (!mounted || _sequence.photo.globalKey != clip.globalKey) return;
+    _logClip(
+      clip,
+      'back from the player after ${launched.elapsedMilliseconds} ms (ended: ${link.ended}, '
+      'failed: ${link.failed}, step: ${link.requestedStep})',
+    );
+    if (!mounted) return;
+    if (_sequence.photo.globalKey != clip.globalKey) {
+      return _logClip(clip, 'the viewer moved to ${_sequence.photo.id} meanwhile, so nothing follows on from it');
+    }
     final step = link.requestedStep;
     if (step != null) {
       // A slideshow takes it from there on its own.
       if (!await _go(step) || !mounted || widget.slideshow) return;
       final next = _sequence.photo;
-      if (next.kind == MediaKind.clip) unawaited(_play(next));
+      if (next.kind == MediaKind.clip) unawaited(_play(next, via: 'next or previous in the player'));
       return;
     }
     if (!_showRunning) return;
     if (link.failed) {
+      _logClip(clip, 'the player could not open it; skipped as a failure');
       _recordFailure(clip);
       if (_failureRun >= PhotoSequenceViewer.slideshowFailureLimit) return _pauseForFailures();
       return unawaited(_advance());
@@ -1173,7 +1263,7 @@ class _PhotoSequenceViewerState extends State<PhotoSequenceViewer> {
       onPrevious: _previous == null ? null : _goPrevious,
       onNext: _next == null ? null : _goNext,
       keepsImage: _keepsImage,
-      onPlay: _play,
+      onPlay: (clip) => _play(clip, via: 'a tap on its page'),
       onSelect: widget.slideshow ? _togglePause : _toggleBars,
       onZoomIn: widget.slideshow ? _pauseForZoom : null,
       header: _header,
