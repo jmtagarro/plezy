@@ -10,6 +10,7 @@ import 'package:provider/provider.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:plezy/focus/key_event_utils.dart';
 import 'package:plezy/i18n/strings.g.dart';
+import 'package:plezy/media/media_kind.dart';
 import 'package:plezy/media/media_source_info.dart';
 import 'package:plezy/media/media_version.dart';
 import 'package:plezy/models/shader_preset.dart';
@@ -1284,6 +1285,93 @@ void main() {
       expect(cancelAutoHide, 0);
       expect(player.commandLog.where((entry) => entry == 'play' || entry == 'pause'), isEmpty);
     });
+  });
+
+  // A play queue can hold other videos than episodes, such as a library of
+  // clips, so the transport buttons name an episode only for episodes.
+  group('previous and next labels', () {
+    Future<void> pumpControls(WidgetTester tester, {required bool desktop, required MediaKind kind}) async {
+      LocaleSettings.setLocaleSync(AppLocale.en);
+      await initializeDateFormatting('en');
+      tester.view.physicalSize = desktop ? const Size(1200, 800) : const Size(800, 1000);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      resetSharedPreferencesForTest();
+      SettingsService.resetForTesting();
+      final settings = await SettingsService.getInstance();
+      final player = FakeSyncPlayer();
+      addTearDown(player.dispose);
+      final metadata = testMediaItem(id: 'item', kind: kind);
+      final Widget controls;
+      if (desktop) {
+        final volume = VideoVolumeController(player: player, settings: settings, initialVolume: 100);
+        addTearDown(volume.dispose);
+        controls = DesktopVideoControls(
+          useDpadNavigation: false,
+          player: player,
+          volumeController: volume,
+          metadata: metadata,
+          onPlayPause: () {},
+          chapters: const [],
+          chaptersLoaded: true,
+          seekTimeSmall: 10,
+          onSeekToPreviousChapter: () {},
+          onSeekToNextChapter: () {},
+          onSeek: (_) {},
+          onSeekEnd: (_) {},
+          getReplayIcon: (_) => Icons.replay,
+          getForwardIcon: (_) => Icons.forward_10,
+          trackControlsState: const TrackControlsState(canControl: true),
+        );
+      } else {
+        controls = MobileVideoControls(
+          player: player,
+          metadata: metadata,
+          chapters: const [],
+          chaptersLoaded: true,
+          seekTimeSmall: 10,
+          trackChapterControls: const SizedBox.shrink(),
+          onSeek: (_) {},
+          onSeekEnd: (_) {},
+          onPlayPause: () {},
+        );
+      }
+
+      final watchTogether = WatchTogetherProvider();
+      addTearDown(watchTogether.dispose);
+      await tester.pumpWidget(
+        ChangeNotifierProvider<WatchTogetherProvider>.value(
+          value: watchTogether,
+          child: MaterialApp(
+            theme: ThemeData(extensions: const [testMonoTokens]),
+            home: Scaffold(
+              body: SizedBox(width: desktop ? 1000 : 500, height: desktop ? 700 : 800, child: controls),
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+    }
+
+    for (final desktop in [false, true]) {
+      final layout = desktop ? 'desktop' : 'mobile';
+
+      testWidgets('$layout: a clip gets plain previous and next labels', (tester) async {
+        await pumpControls(tester, desktop: desktop, kind: MediaKind.clip);
+
+        expect(find.bySemanticsLabel(t.companionRemote.remote.previous), findsWidgets);
+        expect(find.bySemanticsLabel(t.companionRemote.remote.next), findsWidgets);
+        expect(find.bySemanticsLabel(t.videoControls.previousButton), findsNothing);
+        expect(find.bySemanticsLabel(t.videoControls.nextButton), findsNothing);
+      });
+
+      testWidgets('$layout: an episode keeps the episode labels', (tester) async {
+        await pumpControls(tester, desktop: desktop, kind: MediaKind.episode);
+
+        expect(find.bySemanticsLabel(t.videoControls.previousButton), findsWidgets);
+        expect(find.bySemanticsLabel(t.videoControls.nextButton), findsWidgets);
+      });
+    }
   });
 
   group('desktop timeline key seeking', () {

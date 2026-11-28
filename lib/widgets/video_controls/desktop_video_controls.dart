@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 
 import '../../focus/dpad_navigator.dart';
 import '../../media/media_item.dart';
+import '../../media/media_item_types.dart';
 import '../../media/stepped_seek.dart';
 import '../../mpv/mpv.dart';
 import '../../media/media_source_info.dart';
@@ -774,7 +775,9 @@ class DesktopVideoControlsState extends State<DesktopVideoControls> {
                       icon: Symbols.skip_previous_rounded,
                       color: widget.onPrevious != null && _canControl ? Colors.white : Colors.white54,
                       onPressed: _canControl ? widget.onPrevious : null,
-                      semanticLabel: t.videoControls.previousButton,
+                      semanticLabel: widget.metadata.isEpisode
+                          ? t.videoControls.previousButton
+                          : t.companionRemote.remote.previous,
                     ),
                   ),
                   // Previous chapter
@@ -869,7 +872,9 @@ class DesktopVideoControlsState extends State<DesktopVideoControls> {
                       icon: Symbols.skip_next_rounded,
                       color: widget.onNext != null && _canControl ? Colors.white : Colors.white54,
                       onPressed: _canControl ? widget.onNext : null,
-                      semanticLabel: t.videoControls.nextButton,
+                      semanticLabel: widget.metadata.isEpisode
+                          ? t.videoControls.nextButton
+                          : t.companionRemote.remote.next,
                     ),
                   ),
                 ],

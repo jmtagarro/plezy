@@ -2,6 +2,7 @@ import 'dart:ui' show PointerDeviceKind;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:plezy/i18n/strings.g.dart';
 import 'package:plezy/media/ids.dart';
 import 'package:plezy/media/media_backend.dart';
 import 'package:plezy/media/media_item.dart';
@@ -282,6 +283,62 @@ void main() {
     await tester.pump();
     expect(find.text('-1'), findsNothing);
     expect(find.text('2'), findsNothing);
+  });
+
+  // A play queue can hold other videos than episodes, such as a library of
+  // clips, whose folders give them a parent and an index too.
+  group('play next wording', () {
+    Future<void> pumpPrompt(WidgetTester tester, MediaItem next) async {
+      PipService().isPipActive.value = false;
+      final chromeController = PlayerChromeController();
+      final cancelFocusNode = FocusNode(debugLabel: 'TestCancel');
+      final confirmFocusNode = FocusNode(debugLabel: 'TestConfirm');
+      addTearDown(chromeController.dispose);
+      addTearDown(cancelFocusNode.dispose);
+      addTearDown(confirmFocusNode.dispose);
+
+      await tester.pumpWidget(
+        _wrapPrompt(
+          VideoPlayerPlayNextOverlay(
+            visible: true,
+            nextEpisode: next,
+            autoPlayCountdown: _countdown(),
+            cancelFocusNode: cancelFocusNode,
+            confirmFocusNode: confirmFocusNode,
+            chromeController: chromeController,
+            onCancel: () {},
+            onPlayNext: () {},
+          ),
+        ),
+      );
+    }
+
+    testWidgets('a clip next is up next, under its own title', (tester) async {
+      await pumpPrompt(
+        tester,
+        testMediaItem(
+          id: 'clip-2',
+          backend: MediaBackend.plex,
+          kind: MediaKind.clip,
+          title: 'C0002',
+          parentIndex: 1,
+          index: 1,
+        ),
+      );
+
+      expect(find.text(t.videoControls.upNext), findsOneWidget);
+      expect(find.text(t.videoControls.nextEpisode), findsNothing);
+      expect(find.text('C0002'), findsOneWidget);
+      expect(find.textContaining('S1 E1'), findsNothing);
+    });
+
+    testWidgets('an episode next is still the next episode, with its season and number', (tester) async {
+      await pumpPrompt(tester, _episode());
+
+      expect(find.text(t.videoControls.nextEpisode), findsOneWidget);
+      expect(find.text(t.videoControls.upNext), findsNothing);
+      expect(find.text('S1 E2 · Episode 2'), findsOneWidget);
+    });
   });
 
   // The play-next card paints the next episode's video-frame still behind the

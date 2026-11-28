@@ -412,6 +412,9 @@ class _PlayNextEpisodeHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // A queue can hold other videos, such as a library of clips: the season
+    // and episode wording belongs to episodes only.
+    final isEpisode = episode.isEpisode;
     return Row(
       children: [
         Expanded(
@@ -424,7 +427,7 @@ class _PlayNextEpisodeHeader extends StatelessWidget {
                   return Row(
                     children: [
                       Text(
-                        t.videoControls.nextEpisode,
+                        isEpisode ? t.videoControls.nextEpisode : t.videoControls.upNext,
                         style: TextStyle(color: Colors.white.withValues(alpha: 0.7), fontSize: 12, fontWeight: .w500),
                       ),
                       if (isShuffleActive) ...[
@@ -436,7 +439,7 @@ class _PlayNextEpisodeHeader extends StatelessWidget {
                 },
               ),
               const SizedBox(height: 4),
-              if (episode.parentIndex != null && episode.index != null)
+              if (isEpisode && episode.parentIndex != null && episode.index != null)
                 Text(
                   'S${episode.parentIndex} E${episode.index} · ${episode.title}',
                   style: const TextStyle(color: Colors.white, fontSize: 14, fontWeight: .w600),

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:material_symbols_icons/symbols.dart';
 
 import '../../media/media_item.dart';
+import '../../media/media_item_types.dart';
 import '../../mpv/mpv.dart';
 import '../../models/livetv_capture_buffer.dart';
 import '../../media/media_source_info.dart';
@@ -358,7 +359,9 @@ class _MobileVideoControlsState extends State<MobileVideoControls> with SingleTi
           children: [
             if (!widget.isLive) ...[
               CircularControlButton(
-                semanticLabel: t.videoControls.previousButton,
+                semanticLabel: widget.metadata.isEpisode
+                    ? t.videoControls.previousButton
+                    : t.companionRemote.remote.previous,
                 icon: Symbols.skip_previous_rounded,
                 iconSize: 48,
                 onPressed: widget.onPrevious,
@@ -381,7 +384,7 @@ class _MobileVideoControlsState extends State<MobileVideoControls> with SingleTi
             if (!widget.isLive) ...[
               const SizedBox(width: 24),
               CircularControlButton(
-                semanticLabel: t.videoControls.nextButton,
+                semanticLabel: widget.metadata.isEpisode ? t.videoControls.nextButton : t.companionRemote.remote.next,
                 icon: Symbols.skip_next_rounded,
                 iconSize: 48,
                 onPressed: widget.onNext,

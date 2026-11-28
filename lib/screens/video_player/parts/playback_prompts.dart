@@ -86,7 +86,9 @@ extension _VideoPlayerPlaybackPromptMethods on VideoPlayerScreenState {
       if (navigationAction == CompletionNavigationAction.retryAdjacent) {
         _logVideoCompleted('action=retryAdjacent latched');
         _episode.completionLatch.latch();
-        showGlobalErrorSnackBar(t.messages.errorLoadingSeries);
+        showGlobalErrorSnackBar(
+          _currentMetadata.isEpisode ? t.messages.errorLoadingSeries : t.messages.errorLoadingNextItem,
+        );
         return;
       }
     }
