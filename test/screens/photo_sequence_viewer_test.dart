@@ -696,6 +696,23 @@ void main() {
       expect(scale(tester), 1);
     });
 
+    testWidgets('a clip plays from its start, whatever position the server kept for it', (tester) async {
+      final opened = <(String, Duration?, bool)>[];
+      PhotoSequenceViewer.debugOpenPlayerOverride =
+          (context, {required metadata, initialPosition, sequenceLink}) async {
+            opened.add((metadata.id, initialPosition, sequenceLink != null));
+            return null;
+          };
+      addTearDown(() => PhotoSequenceViewer.debugOpenPlayerOverride = null);
+      final items = [_photo('a'), clip('x').copyWith(viewOffsetMs: 93000)];
+      // From a grid, which passes no player of its own.
+      await open(tester, _sequenceOf(items, 1));
+
+      await tester.tap(find.byTooltip('Play'));
+      await tester.pumpAndSettle();
+      expect(opened, [('x', Duration.zero, true)]);
+    });
+
     for (final (name, start) in <(String, Future<void> Function(WidgetTester))>[
       ('Enter', (tester) => press(tester, LogicalKeyboardKey.enter)),
       ('Select', (tester) => press(tester, LogicalKeyboardKey.select)),
@@ -1489,6 +1506,22 @@ void main() {
 
     group('clips', () {
       final items = [_photo('a'), clip('x'), _photo('b'), _photo('c')];
+
+      testWidgets('a clip the slideshow reaches plays from its start, whatever position the server kept', (
+        tester,
+      ) async {
+        final opened = <(String, Duration?)>[];
+        PhotoSequenceViewer.debugOpenPlayerOverride =
+            (context, {required metadata, initialPosition, sequenceLink}) async {
+              opened.add((metadata.id, initialPosition));
+              return null;
+            };
+        addTearDown(() => PhotoSequenceViewer.debugOpenPlayerOverride = null);
+        await openShow(tester, [_photo('a'), clip('x').copyWith(viewOffsetMs: 93000), _photo('b')]);
+
+        await wait(tester, 3);
+        expect(opened, [('x', Duration.zero)]);
+      });
 
       testWidgets('a clip plays when the slideshow reaches it, and its end moves straight on', (tester) async {
         final ends = Completer<void>();

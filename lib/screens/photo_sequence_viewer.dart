@@ -286,6 +286,17 @@ class PhotoSequenceViewer extends StatefulWidget {
   @visibleForTesting
   static PlayClip? debugPlayClipOverride;
 
+  /// Replaces opening the app's player, so tests see what the viewer asks of
+  /// it.
+  @visibleForTesting
+  static Future<bool?> Function(
+    BuildContext context, {
+    required MediaItem metadata,
+    Duration? initialPosition,
+    PlayerSequenceLink? sequenceLink,
+  })?
+  debugOpenPlayerOverride;
+
   /// Replaces loading one of an item's pictures, the one at [path], in a
   /// slideshow, and reports whether it loaded.
   @visibleForTesting
@@ -912,7 +923,10 @@ class _PhotoSequenceViewerState extends State<PhotoSequenceViewer> {
       if (playClip != null) {
         await playClip(context, clip, link);
       } else {
-        final result = await navigateToVideoPlayer(context, metadata: clip, sequenceLink: link);
+        final open = PhotoSequenceViewer.debugOpenPlayerOverride ?? navigateToVideoPlayer;
+        // From its start, whatever position the server kept for it: a clip
+        // of a sequence is not something to resume.
+        final result = await open(context, metadata: clip, initialPosition: Duration.zero, sequenceLink: link);
         // Null also when the launcher declined to open the player; its own
         // debug line says why.
         _logClip(clip, 'the player returned $result after ${launched.elapsedMilliseconds} ms');

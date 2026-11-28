@@ -18,6 +18,13 @@ void main() {
       );
     });
 
+    test('a request for the start wins over stored offsets', () {
+      expect(
+        resolveOpenResumePosition(requested: Duration.zero, offlineOffsetMs: 60_000, viewOffsetMs: 93_000),
+        Duration.zero,
+      );
+    });
+
     test('shuffle override returns zero even with stored offsets', () {
       expect(
         resolveOpenResumePosition(shuffleFromBeginning: true, offlineOffsetMs: 60_000, viewOffsetMs: 120_000),
