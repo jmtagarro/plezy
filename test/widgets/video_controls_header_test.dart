@@ -5,6 +5,7 @@ import 'package:plezy/i18n/strings.g.dart';
 import 'package:plezy/media/ids.dart';
 import 'package:plezy/media/media_item.dart';
 import 'package:plezy/services/jellyfin_mappers.dart';
+import 'package:plezy/services/plex_mappers.dart';
 import 'package:plezy/watch_together/providers/watch_together_provider.dart';
 import 'package:plezy/widgets/video_controls/widgets/video_controls_header.dart';
 import 'package:provider/provider.dart';
@@ -46,6 +47,57 @@ void main() {
       };
       expect(find.text(expectedEpisodeLine), findsOneWidget, reason: style.name);
       expect(tester.takeException(), isNull, reason: style.name);
+    }
+  });
+
+  testWidgets('a clip in a photo library shows its own title, not its folders as a season and episode', (tester) async {
+    // As Plex sends a clip two folders deep in a photo library.
+    final item = PlexMappers.mediaItem(
+      PlexMetadataDto.fromJson({
+        'ratingKey': '291662',
+        'key': '/library/metadata/291662',
+        'type': 'clip',
+        'subtype': 'photo',
+        'guid': 'com.plexapp.agents.none://291662?lang=en',
+        'title': 'C0002',
+        'index': 1,
+        'parentIndex': 1,
+        'parentTitle': '12',
+        'grandparentTitle': '09',
+      }),
+    );
+
+    for (final style in VideoHeaderStyle.values) {
+      await _pumpHeader(tester, metadata: item, style: style);
+
+      expect(find.text('C0002'), findsOneWidget, reason: style.name);
+      expect(find.textContaining('S1'), findsNothing, reason: style.name);
+      expect(find.textContaining('E1'), findsNothing, reason: style.name);
+      expect(find.textContaining('09'), findsNothing, reason: style.name);
+    }
+  });
+
+  testWidgets('a Plex episode still shows its series, season and episode in both layouts', (tester) async {
+    final item = PlexMappers.mediaItem(
+      PlexMetadataDto.fromJson({
+        'ratingKey': '42',
+        'key': '/library/metadata/42',
+        'type': 'episode',
+        'title': 'The Arrival',
+        'index': 4,
+        'parentIndex': 1,
+        'grandparentTitle': 'Plex Series',
+      }),
+    );
+
+    for (final style in VideoHeaderStyle.values) {
+      await _pumpHeader(tester, metadata: item, style: style);
+
+      final expectedEpisodeLine = switch (style) {
+        VideoHeaderStyle.singleLine => 'Plex Series · S1E4 · The Arrival',
+        VideoHeaderStyle.multiLine => 'S1 · E4 · The Arrival',
+      };
+      expect(find.text(expectedEpisodeLine), findsOneWidget, reason: style.name);
     }
   });
 

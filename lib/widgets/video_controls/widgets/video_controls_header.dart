@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import 'package:plezy/utils/formatters.dart';
 
 import '../../../media/media_item.dart';
+import '../../../media/media_kind.dart';
 import '../../../i18n/strings.g.dart';
 import '../../../watch_together/widgets/watch_together_overlay.dart';
 import '../../../watch_together/providers/watch_together_provider.dart';
@@ -87,13 +88,20 @@ class VideoControlsHeader extends StatelessWidget {
     );
   }
 
+  /// Series, season and episode belong to episodes only. Other items can carry
+  /// a parent and an index too, such as a clip in a photo library, whose
+  /// parents are its folders.
+  bool get _isEpisode => metadata.kind == MediaKind.episode;
+
+  bool get _hasEpisodeInfo => _isEpisode && metadata.parentIndex != null && metadata.index != null;
+
+  /// The series of an episode, or the item's own title.
+  String _headline(String itemTitle) => (_isEpisode ? metadata.grandparentTitle : null) ?? itemTitle;
+
   Widget _buildSingleLineTitle(String itemTitle) {
-    final seriesName = metadata.grandparentTitle ?? itemTitle;
-    final hasEpisodeInfo = metadata.parentIndex != null && metadata.index != null;
+    final List<String> parts = [_headline(itemTitle)];
 
-    final List<String> parts = [seriesName];
-
-    if (hasEpisodeInfo) {
+    if (_hasEpisodeInfo) {
       parts.add('S${metadata.parentIndex}E${metadata.index}');
       parts.add(itemTitle);
     }
@@ -109,7 +117,7 @@ class VideoControlsHeader extends StatelessWidget {
   Widget _buildMultiLineTitle(String itemTitle) {
     final List<String> secondLineParts = [];
 
-    if (metadata.parentIndex != null && metadata.index != null) {
+    if (_hasEpisodeInfo) {
       secondLineParts.add('S${metadata.parentIndex}');
       secondLineParts.add('E${metadata.index}');
       secondLineParts.add(itemTitle);
@@ -123,7 +131,7 @@ class VideoControlsHeader extends StatelessWidget {
       crossAxisAlignment: .start,
       children: [
         Text(
-          metadata.grandparentTitle ?? itemTitle,
+          _headline(itemTitle),
           style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: .bold),
           maxLines: 1,
           overflow: .ellipsis,
