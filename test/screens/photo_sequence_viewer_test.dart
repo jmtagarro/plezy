@@ -92,6 +92,18 @@ bool _paused() => find
     .evaluate()
     .isNotEmpty;
 
+/// One tap at [position], stamped with the test clock as a real tap is, so
+/// taps far apart in time never pair into a double tap. It acts once no
+/// second tap can make it a double one.
+Future<void> _tapOnceAt(WidgetTester tester, Offset position) async {
+  Duration now() => Duration(microseconds: tester.binding.clock.now().microsecondsSinceEpoch);
+  final gesture = await tester.createGesture();
+  await gesture.down(position, timeStamp: now());
+  await tester.pump(const Duration(milliseconds: 20));
+  await gesture.up(timeStamp: now());
+  await tester.pump(kDoubleTapTimeout + const Duration(milliseconds: 10));
+}
+
 void main() {
   // The artwork cache keeps its files here. Downloads in widget tests reach
   // flutter_test's HTTP stub, which answers every request with status 400.
@@ -1138,6 +1150,88 @@ void main() {
       });
     }
 
+    group('the bars hidden', () {
+      Finder next() => _barButton(Symbols.skip_next_rounded).hitTestable();
+
+      /// Opens a slideshow slow enough that nothing moves on by itself, and
+      /// waits for its bars to hide.
+      Future<void> openHidden(WidgetTester tester, List<MediaItem> items) async {
+        await SettingsService.instance.write(SettingsService.photoSlideshowSeconds, 30);
+        await openShow(tester, items);
+        await wait(tester, PhotoSequenceViewer.headerHideDelay.inSeconds + 1);
+        expect(next(), findsNothing, reason: 'the bars have hidden');
+      }
+
+      Future<void> tapAt(WidgetTester tester, Offset position) => _tapOnceAt(tester, position);
+
+      testWidgets('a tap in the middle only brings them back, and the next one pauses', (tester) async {
+        await openHidden(tester, photos);
+
+        await tapAt(tester, tester.getCenter(find.byType(InteractiveViewer)));
+        expect(next(), findsOneWidget);
+        expect(_paused(), isFalse);
+
+        await tapAt(tester, tester.getCenter(find.byType(InteractiveViewer)));
+        expect(_paused(), isTrue);
+      });
+
+      testWidgets('a tap where next was leaves the slideshow playing, so the clip the next tap reaches plays', (
+        tester,
+      ) async {
+        await SettingsService.instance.write(SettingsService.photoSlideshowSeconds, 30);
+        await openShow(tester, [_photo('a'), clip('x')], playClip: player());
+        final spot = tester.getCenter(next());
+        await wait(tester, PhotoSequenceViewer.headerHideDelay.inSeconds + 1);
+        expect(next(), findsNothing);
+
+        await tapAt(tester, spot);
+        expect(current(), 'a');
+        expect(_paused(), isFalse);
+
+        await tapAt(tester, spot);
+        await tester.pump();
+        expect(current(), 'x');
+        expect(played, ['x']);
+      });
+
+      testWidgets('Enter still pauses, also after a swipe that brought them back', (tester) async {
+        await openHidden(tester, photos);
+        await press(tester, LogicalKeyboardKey.enter);
+        expect(_paused(), isTrue);
+        await press(tester, LogicalKeyboardKey.enter);
+        expect(_paused(), isFalse);
+
+        await wait(tester, PhotoSequenceViewer.headerHideDelay.inSeconds + 1);
+        expect(next(), findsNothing);
+        await tester.dragFrom(tester.getCenter(find.byType(InteractiveViewer)), const Offset(-200, 10));
+        await tester.pumpAndSettle();
+        expect(current(), 'b');
+        await press(tester, LogicalKeyboardKey.enter);
+        expect(_paused(), isTrue);
+      });
+    });
+
+    testWidgets('a tap that misses the buttons of the bar shown neither pauses nor moves', (tester) async {
+      await SettingsService.instance.write(SettingsService.photoSlideshowSeconds, 30);
+      await openShow(tester, photos);
+      final previous = tester.getRect(_barButton(Symbols.skip_previous_rounded));
+      final play = tester.getRect(_barButton(Symbols.pause_rounded));
+      final next = tester.getRect(_barButton(Symbols.skip_next_rounded));
+      final bar = tester.getRect(find.byType(SequenceControlBar));
+
+      for (final spot in [
+        Offset((previous.right + play.left) / 2, play.center.dy),
+        Offset((play.right + next.left) / 2, play.center.dy),
+        Offset(next.right + 6, next.center.dy),
+        // The gradient the bar stands on, above it.
+        Offset((play.right + next.left) / 2, bar.top - 12),
+      ]) {
+        await _tapOnceAt(tester, spot);
+        expect(_paused(), isFalse, reason: 'a tap at $spot');
+      }
+      expect(current(), 'a');
+    });
+
     group('zoom', () {
       Offset center(WidgetTester tester) => tester.getCenter(find.byType(InteractiveViewer));
 
@@ -1724,10 +1818,8 @@ void main() {
         .first
         .opacity;
 
-    Future<void> tapPhoto(WidgetTester tester) async {
-      await tester.tap(find.byType(InteractiveViewer).last);
-      await tester.pump(kDoubleTapTimeout + const Duration(milliseconds: 10));
-    }
+    Future<void> tapPhoto(WidgetTester tester) =>
+        _tapOnceAt(tester, tester.getCenter(find.byType(InteractiveViewer).last));
 
     Future<void> switchMode(WidgetTester tester, Finder button) async {
       await tester.tap(button);
@@ -1913,7 +2005,10 @@ void main() {
       expect(headerOpacity(tester), 0);
 
       await tapPhoto(tester);
-      expect(_paused(), isTrue, reason: 'one tap pauses and shows the header');
+      expect(_paused(), isFalse, reason: 'a tap with the header hidden only shows it');
+      expect(headerOpacity(tester), 1);
+      await tapPhoto(tester);
+      expect(_paused(), isTrue, reason: 'a tap with the header shown pauses');
       expect(headerOpacity(tester), 1);
       await wait(tester, 20);
       expect(headerOpacity(tester), 1);

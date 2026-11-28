@@ -317,6 +317,10 @@ class _PhotoSequenceViewerState extends State<PhotoSequenceViewer> {
   /// sequence until a tap hides them.
   bool _barsShown = true;
   Timer? _barsTimer;
+
+  /// Whether the last finger on a slideshow came down while its bars were
+  /// hidden, so the tap it makes only brings them back.
+  bool _tapShowsBars = false;
   late final PhotoSequenceHeader _header = PhotoSequenceHeader(
     focus: _focusHeader,
     focusBar: _focusBar,
@@ -856,6 +860,8 @@ class _PhotoSequenceViewerState extends State<PhotoSequenceViewer> {
   }
 
   bool _handleHardwareKey(KeyEvent event) {
+    // Before the photo's Select, which pauses whether the bars show or not.
+    if (event is KeyDownEvent) _tapShowsBars = false;
     if (event is KeyDownEvent && widget.slideshow && (ModalRoute.of(context)?.isCurrent ?? false)) _noteInput();
     if (event is KeyUpEvent &&
         _clipAutoplayAfterKeyUp == _sequence.photo.globalKey &&
@@ -1077,6 +1083,17 @@ class _PhotoSequenceViewerState extends State<PhotoSequenceViewer> {
   /// A tap in the middle of the photo of a sequence that is not a slideshow.
   void _toggleBars() => setState(() => _barsShown = !_barsShown);
 
+  /// A tap in the middle of a slideshow's photo, Enter or Select. A tap that
+  /// brought the hidden bars back does nothing more, so one meant for a
+  /// button that had faded out leaves the slideshow playing.
+  void _selectInShow() {
+    if (_tapShowsBars) {
+      _tapShowsBars = false;
+      return;
+    }
+    _togglePause();
+  }
+
   /// Up from the photo.
   void _focusHeader() {
     _noteInput();
@@ -1264,12 +1281,15 @@ class _PhotoSequenceViewerState extends State<PhotoSequenceViewer> {
       onNext: _next == null ? null : _goNext,
       keepsImage: _keepsImage,
       onPlay: (clip) => _play(clip, via: 'a tap on its page'),
-      onSelect: widget.slideshow ? _togglePause : _toggleBars,
+      onSelect: widget.slideshow ? _selectInShow : _toggleBars,
       onZoomIn: widget.slideshow ? _pauseForZoom : null,
       header: _header,
       child: Listener(
         behavior: HitTestBehavior.translucent,
-        onPointerDown: (_) => _noteInput(),
+        onPointerDown: (_) {
+          _tapShowsBars = widget.slideshow && !_barsVisible;
+          _noteInput();
+        },
         onPointerHover: (_) => _noteInput(),
         child: Stack(
           children: [
