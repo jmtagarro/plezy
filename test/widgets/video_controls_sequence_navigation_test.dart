@@ -154,14 +154,22 @@ void main() {
         (widget is VideoControlButton && widget.semanticLabel == label),
   );
 
+  /// The player's own previous or next item button, by its icon: its label
+  /// names an episode only when the item is one.
+  Finder transportButton(IconData icon) => find.byWidgetPredicate(
+    (widget) =>
+        (widget is CircularControlButton && widget.icon == icon) ||
+        (widget is VideoControlButton && widget.icon == icon),
+  );
+
   testWidgets('desktop: in a sequence only the way with an item has a button', (tester) async {
     var nexts = 0;
     await pumpControls(tester, desktop: true, sequenceNavigation: true, onNext: () => nexts++);
 
-    expect(button(t.videoControls.nextButton), findsOneWidget);
-    expect(button(t.videoControls.previousButton), findsNothing);
+    expect(transportButton(Symbols.skip_next_rounded), findsOneWidget);
+    expect(transportButton(Symbols.skip_previous_rounded), findsNothing);
 
-    await tester.tap(button(t.videoControls.nextButton));
+    await tester.tap(transportButton(Symbols.skip_next_rounded));
     await tester.pump();
     expect(nexts, 1);
     await finish(tester);
@@ -173,8 +181,8 @@ void main() {
     testWidgets('$surface: outside a sequence both buttons stay, the unavailable one disabled', (tester) async {
       await pumpControls(tester, desktop: desktop, sequenceNavigation: false, onNext: () {});
 
-      expect(button(t.videoControls.nextButton), findsOneWidget);
-      expect(button(t.videoControls.previousButton), findsOneWidget);
+      expect(transportButton(Symbols.skip_next_rounded), findsOneWidget);
+      expect(transportButton(Symbols.skip_previous_rounded), findsOneWidget);
       await finish(tester);
     });
   }
