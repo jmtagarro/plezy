@@ -15,6 +15,7 @@ import '../services/device_performance.dart';
 import '../services/photo_shuffle/photo_shuffle_album.dart';
 import '../services/settings_service.dart';
 import '../utils/app_logger.dart';
+import '../utils/deletion_notifier.dart';
 import '../utils/snackbar_helper.dart';
 import '../utils/provider_extensions.dart';
 import '../utils/video_player_navigation.dart';
@@ -393,6 +394,11 @@ class _PhotoSequenceViewerState extends State<PhotoSequenceViewer> {
   /// slideshow passes over them both ways.
   final Set<String> _failed = {};
 
+  /// Items deleted from their server since the viewer opened, by global key.
+  /// The sequence passes over them both ways.
+  final Set<String> _deleted = {};
+  StreamSubscription<DeletionEvent>? _deletions;
+
   /// Failures in a row since an item last loaded.
   int _failureRun = 0;
 
@@ -403,6 +409,7 @@ class _PhotoSequenceViewerState extends State<PhotoSequenceViewer> {
   void initState() {
     super.initState();
     _resolveNeighbours();
+    _deletions = DeletionNotifier().stream.listen(_handleDeletion);
     HardwareKeyboard.instance.addHandler(_handleHardwareKey);
     if (widget.slideshow) {
       _showRunning = true;
@@ -444,6 +451,7 @@ class _PhotoSequenceViewerState extends State<PhotoSequenceViewer> {
 
   @override
   void dispose() {
+    unawaited(_deletions?.cancel());
     _clipAutoplay?.cancel();
     _slideTimer?.cancel();
     _skipTimer?.cancel();
@@ -527,7 +535,25 @@ class _PhotoSequenceViewerState extends State<PhotoSequenceViewer> {
     }
   }
 
-  bool _isFailed(MediaItem item) => _failed.contains(item.globalKey);
+  bool _isFailed(MediaItem item) => _failed.contains(item.globalKey) || _deleted.contains(item.globalKey);
+
+  /// A clip deleted from its player is usually the one just left, so the way
+  /// back has to lead past it. What comes next was found skipping it.
+  void _handleDeletion(DeletionEvent event) {
+    if (event.isDownloadOnly || !_deleted.add(event.globalKey)) return;
+    if (_previousEntry?.photo.globalKey != event.globalKey) return;
+    final generation = _generation;
+    final previous = _sequence.neighbour(_sequence.index, -1, skip: _isFailed);
+    _previous = previous;
+    setState(() => _previousEntry = null);
+    unawaited(
+      previous.then((entry) {
+        if (!mounted || generation != _generation || entry == null) return;
+        setState(() => _previousEntry = entry);
+        _updateWindow();
+      }),
+    );
+  }
 
   static int get _slideSeconds =>
       SettingsService.instanceOrNull?.read(SettingsService.photoSlideshowSeconds) ??

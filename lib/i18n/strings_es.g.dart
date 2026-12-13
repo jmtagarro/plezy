@@ -93,6 +93,8 @@ class TranslationsEs extends Translations with BaseTranslations<AppLocale, Trans
 	@override late final _Translations$seerr$es seerr = _Translations$seerr$es._(_root);
 	@override late final _Translations$services$es services = _Translations$services$es._(_root);
 	@override late final _Translations$addServer$es addServer = _Translations$addServer$es._(_root);
+	@override late final _Translations$deleteVideo$es deleteVideo = _Translations$deleteVideo$es._(_root);
+	@override late final _Translations$synology$es synology = _Translations$synology$es._(_root);
 }
 
 // Path: app
@@ -2459,6 +2461,60 @@ class _Translations$addServer$es extends Translations$addServer$en {
 	@override String redirectUnsupportedEnterFinal({required Object product}) => 'El servidor redirigió a una URL no compatible. Introduce directamente la URL final de ${product}.';
 }
 
+// Path: deleteVideo
+class _Translations$deleteVideo$es extends Translations$deleteVideo$en {
+	_Translations$deleteVideo$es._(TranslationsEs root) : this._root = root, super.internal(root);
+
+	final TranslationsEs _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Eliminar vídeo';
+	@override String get deleteVideo => 'Eliminar vídeo';
+	@override String get deleteWithFolder => 'Eliminar vídeo y carpeta';
+	@override String get deleteFolder => 'Eliminar toda la carpeta';
+	@override String get checking => 'Comprobando la carpeta en la que está…';
+	@override String get deletingOnceChecked => 'Se eliminará en cuanto se compruebe su carpeta…';
+	@override String folderDeleted({required Object folder}) => 'También se elimina la carpeta «${folder}».';
+	@override String folderDeletedWithFiles({required num n, required Object folder}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
+		one: 'También se elimina la carpeta «${folder}», con ${n} archivo más.',
+		other: 'También se elimina la carpeta «${folder}», con ${n} archivos más.',
+	);
+	@override String folderIsAlbum({required num n, required Object folder}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
+		one: 'La carpeta «${folder}» también contiene ${n} foto, así que se conserva salvo que elijas eliminarla entera.',
+		other: 'La carpeta «${folder}» también contiene ${n} fotos, así que se conserva salvo que elijas eliminarla entera.',
+	);
+	@override String get folderHasOtherVideos => 'Su carpeta contiene otros vídeos, así que solo se elimina este.';
+	@override String get folderIsLibrary => 'Está directamente en una carpeta de la biblioteca, así que solo se elimina este vídeo.';
+	@override String get folderTooLarge => 'Su carpeta contiene demasiados archivos, así que solo se elimina este vídeo.';
+	@override String get severalFolders => 'Sus archivos están en varias carpetas, así que solo se elimina el vídeo.';
+	@override String get nasNotConnected => 'Solo se elimina el vídeo. Para eliminar también su carpeta, conecta tu NAS en Ajustes → Servicios.';
+	@override String get folderUnknown => 'No se encontró su carpeta en tu NAS, así que solo se elimina el vídeo.';
+	@override String get folderCheckFailed => 'No se pudo comprobar su carpeta, así que solo se elimina el vídeo.';
+	@override String get notAllowed => 'Tu servidor no permite eliminar este vídeo.';
+	@override String done({required Object title}) => 'Se eliminó ${title}';
+	@override String doneWithFolder({required Object title}) => 'Se eliminó ${title} y su carpeta';
+	@override String failed({required Object title}) => 'No se pudo eliminar ${title}';
+	@override String folderLeft({required Object title, required Object folder}) => 'Se eliminó ${title}, pero no se pudo quitar su carpeta «${folder}»';
+}
+
+// Path: synology
+class _Translations$synology$es extends Translations$synology$en {
+	_Translations$synology$es._(TranslationsEs root) : this._root = root, super.internal(root);
+
+	final TranslationsEs _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'NAS Synology';
+	@override String get subtitle => 'Elimina la carpeta de un vídeo junto con él';
+	@override String get description => 'Cuando eliminas un vídeo mientras lo ves, Plezy también puede eliminar la carpeta que lo contiene, si solo existía para ese vídeo. Lo hace mediante File Station en tu NAS. Usa una cuenta de DSM sin verificación en dos pasos que solo pueda escribir en tus carpetas multimedia. Con una dirección http://, la contraseña viaja sin cifrar por tu red.';
+	@override String get address => 'Dirección del NAS';
+	@override String get connect => 'Conectar';
+	@override String get disconnect => 'Desconectar';
+	@override String get noShares => 'Esta cuenta no ve ninguna carpeta compartida.';
+	@override String get twoFactor => 'Esta cuenta usa verificación en dos pasos. Usa una que no la tenga.';
+	@override String get loginRefused => 'El NAS rechazó esta cuenta. Comprueba el nombre, la contraseña y que pueda usar File Station.';
+}
+
 // Path: appIcon.names
 class _Translations$appIcon$names$es extends Translations$appIcon$names$en {
 	_Translations$appIcon$names$es._(TranslationsEs root) : this._root = root, super.internal(root);
@@ -2612,6 +2668,7 @@ class _Translations$hotkeys$actions$es extends Translations$hotkeys$actions$en {
 	@override String get shaderToggle => 'Activar/desactivar shaders';
 	@override String get skipMarker => 'Saltar introducción/créditos';
 	@override String get screenshot => 'Tomar captura de pantalla';
+	@override String get deleteVideo => 'Eliminar vídeo';
 }
 
 // Path: videoControls.pipErrors
@@ -3968,6 +4025,7 @@ extension on TranslationsEs {
 			'hotkeys.actions.shaderToggle' => 'Activar/desactivar shaders',
 			'hotkeys.actions.skipMarker' => 'Saltar introducción/créditos',
 			'hotkeys.actions.screenshot' => 'Tomar captura de pantalla',
+			'hotkeys.actions.deleteVideo' => 'Eliminar vídeo',
 			'fileInfo.title' => 'Información del archivo',
 			'fileInfo.overview' => 'Resumen',
 			'fileInfo.video' => 'Video',
@@ -4423,9 +4481,9 @@ extension on TranslationsEs {
 			'profiles.continueButton' => 'Continuar',
 			'profiles.pinsDontMatch' => 'Los PIN no coinciden',
 			'profiles.tokenIdentityMismatch' => 'El token del perfil de Plex correspondía a un servidor inesperado',
-			'connections.sectionTitle' => 'Conexiones',
 			_ => null,
 		} ?? switch (path) {
+			'connections.sectionTitle' => 'Conexiones',
 			'connections.addConnection' => 'Añadir conexión',
 			'connections.addConnectionSubtitleNoProfile' => 'Inicia sesión con Plex o conecta un servidor de Jellyfin o Emby',
 			'connections.addConnectionSubtitleScoped' => ({required Object displayName}) => 'Añadir a ${displayName}: Plex, Jellyfin, Emby u otra conexión de perfil',
@@ -4937,9 +4995,9 @@ extension on TranslationsEs {
 			'liveTv.recordSettings.anyChannel' => 'Grabar en cualquier canal',
 			'liveTv.recordSettings.anyTime' => 'Grabar a cualquier hora',
 			'liveTv.recordSettings.skipInLibrary' => 'Omitir episodios que ya están en la biblioteca',
-			'liveTv.recordSettings.keepUpTo' => 'Episodios que conservar',
 			_ => null,
 		} ?? switch (path) {
+			'liveTv.recordSettings.keepUpTo' => 'Episodios que conservar',
 			'liveTv.recordSettings.keepUpToHint' => '0 conserva todos los episodios',
 			'liveTv.startingInMinutes' => ({required Object minutes}) => 'Empieza en ${minutes} min',
 			'liveTv.dayAtTime' => ({required Object day, required Object time}) => '${day} a las ${time}',
@@ -5451,9 +5509,9 @@ extension on TranslationsEs {
 			'performanceOverlay.decoderQualcommHw' => 'HW de Qualcomm',
 			'performanceOverlay.decoderMediatekHw' => 'HW de MediaTek',
 			'performanceOverlay.decoderExynosHw' => 'HW de Exynos',
-			'performanceOverlay.decoderSoftware' => 'Software',
 			_ => null,
 		} ?? switch (path) {
+			'performanceOverlay.decoderSoftware' => 'Software',
 			'performanceOverlay.decoderHardware' => 'Hardware',
 			'performanceOverlay.tunnelingActive' => 'Activo',
 			'performanceOverlay.dvRpuFailed' => ({required Object converted, required Object failures}) => '${converted} (${failures} con error)',
@@ -5709,6 +5767,36 @@ extension on TranslationsEs {
 			'addServer.redirectDifferentHost' => ({required Object product}) => 'El servidor redirigió a un host diferente. Introduce directamente la URL final de ${product}.',
 			'addServer.redirectInsecure' => 'El servidor redirigió de HTTPS a una URL no segura',
 			'addServer.redirectUnsupportedEnterFinal' => ({required Object product}) => 'El servidor redirigió a una URL no compatible. Introduce directamente la URL final de ${product}.',
+			'deleteVideo.title' => 'Eliminar vídeo',
+			'deleteVideo.deleteVideo' => 'Eliminar vídeo',
+			'deleteVideo.deleteWithFolder' => 'Eliminar vídeo y carpeta',
+			'deleteVideo.deleteFolder' => 'Eliminar toda la carpeta',
+			'deleteVideo.checking' => 'Comprobando la carpeta en la que está…',
+			'deleteVideo.deletingOnceChecked' => 'Se eliminará en cuanto se compruebe su carpeta…',
+			'deleteVideo.folderDeleted' => ({required Object folder}) => 'También se elimina la carpeta «${folder}».',
+			'deleteVideo.folderDeletedWithFiles' => ({required num n, required Object folder}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n, one: 'También se elimina la carpeta «${folder}», con ${n} archivo más.', other: 'También se elimina la carpeta «${folder}», con ${n} archivos más.', ), 
+			'deleteVideo.folderIsAlbum' => ({required num n, required Object folder}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n, one: 'La carpeta «${folder}» también contiene ${n} foto, así que se conserva salvo que elijas eliminarla entera.', other: 'La carpeta «${folder}» también contiene ${n} fotos, así que se conserva salvo que elijas eliminarla entera.', ), 
+			'deleteVideo.folderHasOtherVideos' => 'Su carpeta contiene otros vídeos, así que solo se elimina este.',
+			'deleteVideo.folderIsLibrary' => 'Está directamente en una carpeta de la biblioteca, así que solo se elimina este vídeo.',
+			'deleteVideo.folderTooLarge' => 'Su carpeta contiene demasiados archivos, así que solo se elimina este vídeo.',
+			'deleteVideo.severalFolders' => 'Sus archivos están en varias carpetas, así que solo se elimina el vídeo.',
+			'deleteVideo.nasNotConnected' => 'Solo se elimina el vídeo. Para eliminar también su carpeta, conecta tu NAS en Ajustes → Servicios.',
+			'deleteVideo.folderUnknown' => 'No se encontró su carpeta en tu NAS, así que solo se elimina el vídeo.',
+			'deleteVideo.folderCheckFailed' => 'No se pudo comprobar su carpeta, así que solo se elimina el vídeo.',
+			'deleteVideo.notAllowed' => 'Tu servidor no permite eliminar este vídeo.',
+			'deleteVideo.done' => ({required Object title}) => 'Se eliminó ${title}',
+			'deleteVideo.doneWithFolder' => ({required Object title}) => 'Se eliminó ${title} y su carpeta',
+			'deleteVideo.failed' => ({required Object title}) => 'No se pudo eliminar ${title}',
+			'deleteVideo.folderLeft' => ({required Object title, required Object folder}) => 'Se eliminó ${title}, pero no se pudo quitar su carpeta «${folder}»',
+			'synology.title' => 'NAS Synology',
+			'synology.subtitle' => 'Elimina la carpeta de un vídeo junto con él',
+			'synology.description' => 'Cuando eliminas un vídeo mientras lo ves, Plezy también puede eliminar la carpeta que lo contiene, si solo existía para ese vídeo. Lo hace mediante File Station en tu NAS. Usa una cuenta de DSM sin verificación en dos pasos que solo pueda escribir en tus carpetas multimedia. Con una dirección http://, la contraseña viaja sin cifrar por tu red.',
+			'synology.address' => 'Dirección del NAS',
+			'synology.connect' => 'Conectar',
+			'synology.disconnect' => 'Desconectar',
+			'synology.noShares' => 'Esta cuenta no ve ninguna carpeta compartida.',
+			'synology.twoFactor' => 'Esta cuenta usa verificación en dos pasos. Usa una que no la tenga.',
+			'synology.loginRefused' => 'El NAS rechazó esta cuenta. Comprueba el nombre, la contraseña y que pueda usar File Station.',
 			_ => null,
 		};
 	}

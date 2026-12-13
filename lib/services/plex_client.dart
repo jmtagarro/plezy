@@ -2237,6 +2237,30 @@ class PlexClient
     throwIfHttpError(response);
   }
 
+  /// The folders this server's libraries are made of, as paths on the server.
+  ///
+  /// Read live, never from a cached library list: callers keep these folders
+  /// from being deleted. Throws when a library does not name its folders.
+  Future<List<String>> fetchLibraryRootPaths() async {
+    final response = await _getWithFailover('/library/sections');
+    throwIfHttpError(response);
+    final sections = _getMediaContainer(response)?['Directory'];
+    if (sections is! List || sections.isEmpty) throw const FormatException('The server listed no libraries');
+    final roots = <String>[];
+    for (final section in sections) {
+      final locations = section is Map ? section['Location'] : null;
+      if (locations is! List || locations.isEmpty) {
+        throw const FormatException('A library did not name its folders');
+      }
+      for (final location in locations) {
+        final path = location is Map ? location['path'] : null;
+        if (path is! String || path.isEmpty) throw const FormatException('A library folder has no path');
+        roots.add(path);
+      }
+    }
+    return roots;
+  }
+
   /// Delete a media item from the library
   /// This permanently removes the item and its associated files from the server
   /// Returns true if deletion was successful, false otherwise

@@ -13,6 +13,8 @@
 ///   AniList, Simkl, Trakt and MDBList live here in plaintext.
 /// * Seerr sessions — `SeerrSessionStore` persists a raw `connect.sid` cookie
 ///   alongside a vault-protected password.
+/// * the Synology connection — `SynologyConnectionStore` persists a DSM account
+///   name with a vault-protected password.
 /// * [legacyPlexTokenPref] — the pre-connection-registry Plex token slot. It is
 ///   drained by the connection migration but can linger on old installs.
 ///
@@ -37,6 +39,9 @@ const String credentialVaultKeyPref = 'credential_vault_key_v1';
 
 /// Legacy single-slot Plex token, superseded by the connection registry.
 const String legacyPlexTokenPref = 'plex_token';
+
+/// Key used by `SynologyConnectionStore`.
+const String synologyConnectionPref = 'synology_connection';
 
 /// Unscoped base keys used by `TrackerAccountStore`, one per tracker service.
 const List<String> trackerSessionBaseKeys = <String>[
@@ -74,4 +79,7 @@ bool isSeerrSessionPrefKey(String key) => profileScopedCredentialBaseKey(key) ==
 /// Whether [key] holds a credential and must never be dropped or exported
 /// without an explicit, informed user decision.
 bool isSensitivePrefKey(String key) =>
-    key == credentialVaultKeyPref || key == legacyPlexTokenPref || profileScopedCredentialBaseKey(key) != null;
+    key == credentialVaultKeyPref ||
+    key == legacyPlexTokenPref ||
+    key == synologyConnectionPref ||
+    profileScopedCredentialBaseKey(key) != null;

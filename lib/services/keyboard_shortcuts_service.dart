@@ -287,6 +287,7 @@ class KeyboardShortcutsService extends ChangeNotifier {
     /// Called instead of [onScreenshot] when mpv could not take or save the
     /// screenshot.
     VoidCallback? onScreenshotFailed,
+    VoidCallback? onDeleteVideo,
     VoidCallback? onZoomIn,
     VoidCallback? onZoomOut,
     VoidCallback? onZoomReset,
@@ -399,6 +400,8 @@ class KeyboardShortcutsService extends ChangeNotifier {
           onSkipMarker?.call();
         case ShortcutAction.screenshot:
           unawaited(_takeScreenshot(player, onSaved: onScreenshot, onFailed: onScreenshotFailed));
+        case ShortcutAction.deleteVideo:
+          onDeleteVideo?.call();
         case ShortcutAction.zoomIn:
           onZoomIn?.call();
         case ShortcutAction.zoomOut:

@@ -184,6 +184,7 @@ extension _PlexVideoControlsTrackMethods on _PlexVideoControlsState {
       onResetVideoZoom: widget.onResetVideoZoom,
       onToggleRotationLock: _toggleRotationLock,
       onToggleScreenLock: _toggleScreenLock,
+      onDeleteVideo: _abandoningBurst(widget.onDeleteVideo),
       onToggleFullscreen: _toggleFullscreen,
       onToggleAlwaysOnTop: onToggleAlwaysOnTop,
       onSwitchVersion: versionQuality.canSwitch ? (i) => _switchVersionAndQuality(newMediaIndex: i) : null,

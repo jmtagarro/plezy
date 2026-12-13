@@ -69,7 +69,8 @@ enum ShortcutAction {
   ),
   shaderToggle('shader_toggle', HotKey(key: PhysicalKeyboardKey.keyG)),
   skipMarker('skip_marker', HotKey(key: PhysicalKeyboardKey.enter), requiresPlayback: true),
-  screenshot('screenshot', HotKey(key: PhysicalKeyboardKey.keyS, modifiers: [HotKeyModifier.control]));
+  screenshot('screenshot', HotKey(key: PhysicalKeyboardKey.keyS, modifiers: [HotKeyModifier.control])),
+  deleteVideo('delete_video', HotKey(key: PhysicalKeyboardKey.keyX), requiresMediaNavigation: true);
 
   const ShortcutAction(
     this.id,
@@ -128,5 +129,6 @@ enum ShortcutAction {
     ShortcutAction.shaderToggle => t.hotkeys.actions.shaderToggle,
     ShortcutAction.skipMarker => t.hotkeys.actions.skipMarker,
     ShortcutAction.screenshot => t.hotkeys.actions.screenshot,
+    ShortcutAction.deleteVideo => t.hotkeys.actions.deleteVideo,
   };
 }

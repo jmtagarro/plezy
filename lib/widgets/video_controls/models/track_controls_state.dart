@@ -43,6 +43,9 @@ class TrackControlsState {
   final VoidCallback? onResetVideoZoom;
   final VoidCallback? onToggleRotationLock;
   final VoidCallback? onToggleScreenLock;
+
+  /// Asks whether to delete the video playing. Null when it cannot be.
+  final VoidCallback? onDeleteVideo;
   final VoidCallback? onToggleFullscreen;
   final VoidCallback? onToggleAlwaysOnTop;
   final Function(int)? onSwitchVersion;
@@ -111,6 +114,7 @@ class TrackControlsState {
     this.onResetVideoZoom,
     this.onToggleRotationLock,
     this.onToggleScreenLock,
+    this.onDeleteVideo,
     this.onToggleFullscreen,
     this.onToggleAlwaysOnTop,
     this.onSwitchVersion,

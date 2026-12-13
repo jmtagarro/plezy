@@ -333,6 +333,22 @@ class TrackChapterControls extends StatelessWidget {
           buttonIndex++;
         }
 
+        // Delete button (mobile only: a desktop has the shortcut for it)
+        if (isMobile && !PlatformDetector.isTV() && state.onDeleteVideo != null) {
+          final currentIndex = buttonIndex;
+          buttons.add(
+            _buildTrackButton(
+              buttonIndex: currentIndex,
+              icon: Symbols.delete_rounded,
+              tooltip: t.deleteVideo.deleteVideo,
+              semanticLabel: t.deleteVideo.deleteVideo,
+              buttons: buttons,
+              onPressed: state.onDeleteVideo,
+            ),
+          );
+          buttonIndex++;
+        }
+
         // Always on top button (desktop only, not TV)
         if (isDesktop && state.onToggleAlwaysOnTop != null) {
           final currentIndex = buttonIndex;

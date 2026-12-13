@@ -605,7 +605,8 @@
       "subSeekPrev": "Ir al subtítulo anterior",
       "shaderToggle": "Activar/desactivar shaders",
       "skipMarker": "Saltar introducción/créditos",
-      "screenshot": "Tomar captura de pantalla"
+      "screenshot": "Tomar captura de pantalla",
+      "deleteVideo": "Eliminar vídeo"
     }
   },
   "fileInfo": {
@@ -2582,5 +2583,45 @@
     "openAsProfile": "",
     "copy": "",
     "copied": ""
+  },
+  "deleteVideo": {
+    "title": "Eliminar vídeo",
+    "deleteVideo": "Eliminar vídeo",
+    "deleteWithFolder": "Eliminar vídeo y carpeta",
+    "deleteFolder": "Eliminar toda la carpeta",
+    "checking": "Comprobando la carpeta en la que está…",
+    "deletingOnceChecked": "Se eliminará en cuanto se compruebe su carpeta…",
+    "folderDeleted": "También se elimina la carpeta «${folder}».",
+    "folderDeletedWithFiles": {
+      "one": "También se elimina la carpeta «${folder}», con ${n} archivo más.",
+      "other": "También se elimina la carpeta «${folder}», con ${n} archivos más."
+    },
+    "folderIsAlbum": {
+      "one": "La carpeta «${folder}» también contiene ${n} foto, así que se conserva salvo que elijas eliminarla entera.",
+      "other": "La carpeta «${folder}» también contiene ${n} fotos, así que se conserva salvo que elijas eliminarla entera."
+    },
+    "folderHasOtherVideos": "Su carpeta contiene otros vídeos, así que solo se elimina este.",
+    "folderIsLibrary": "Está directamente en una carpeta de la biblioteca, así que solo se elimina este vídeo.",
+    "folderTooLarge": "Su carpeta contiene demasiados archivos, así que solo se elimina este vídeo.",
+    "severalFolders": "Sus archivos están en varias carpetas, así que solo se elimina el vídeo.",
+    "nasNotConnected": "Solo se elimina el vídeo. Para eliminar también su carpeta, conecta tu NAS en Ajustes → Servicios.",
+    "folderUnknown": "No se encontró su carpeta en tu NAS, así que solo se elimina el vídeo.",
+    "folderCheckFailed": "No se pudo comprobar su carpeta, así que solo se elimina el vídeo.",
+    "notAllowed": "Tu servidor no permite eliminar este vídeo.",
+    "done": "Se eliminó ${title}",
+    "doneWithFolder": "Se eliminó ${title} y su carpeta",
+    "failed": "No se pudo eliminar ${title}",
+    "folderLeft": "Se eliminó ${title}, pero no se pudo quitar su carpeta «${folder}»"
+  },
+  "synology": {
+    "title": "NAS Synology",
+    "subtitle": "Elimina la carpeta de un vídeo junto con él",
+    "description": "Cuando eliminas un vídeo mientras lo ves, Plezy también puede eliminar la carpeta que lo contiene, si solo existía para ese vídeo. Lo hace mediante File Station en tu NAS. Usa una cuenta de DSM sin verificación en dos pasos que solo pueda escribir en tus carpetas multimedia. Con una dirección http://, la contraseña viaja sin cifrar por tu red.",
+    "address": "Dirección del NAS",
+    "connect": "Conectar",
+    "disconnect": "Desconectar",
+    "noShares": "Esta cuenta no ve ninguna carpeta compartida.",
+    "twoFactor": "Esta cuenta usa verificación en dos pasos. Usa una que no la tenga.",
+    "loginRefused": "El NAS rechazó esta cuenta. Comprueba el nombre, la contraseña y que pueda usar File Station."
   }
 }

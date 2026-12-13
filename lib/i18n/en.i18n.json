@@ -605,7 +605,8 @@
       "subSeekPrev": "Seek to Previous Subtitle",
       "shaderToggle": "Toggle Shaders",
       "skipMarker": "Skip Intro/Credits",
-      "screenshot": "Take Screenshot"
+      "screenshot": "Take Screenshot",
+      "deleteVideo": "Delete Video"
     }
   },
   "fileInfo": {
@@ -2582,5 +2583,45 @@
     "openAsProfile": "Open as ${name}",
     "copy": "Copy",
     "copied": "Link copied"
+  },
+  "deleteVideo": {
+    "title": "Delete Video",
+    "deleteVideo": "Delete video",
+    "deleteWithFolder": "Delete video and folder",
+    "deleteFolder": "Delete whole folder",
+    "checking": "Checking the folder it is in…",
+    "deletingOnceChecked": "Deleting as soon as its folder is checked…",
+    "folderDeleted": "The folder “${folder}” is deleted too.",
+    "folderDeletedWithFiles": {
+      "one": "The folder “${folder}” is deleted too, with ${n} other file in it.",
+      "other": "The folder “${folder}” is deleted too, with ${n} other files in it."
+    },
+    "folderIsAlbum": {
+      "one": "The folder “${folder}” also holds ${n} photo, so it is kept unless you choose to delete the whole folder.",
+      "other": "The folder “${folder}” also holds ${n} photos, so it is kept unless you choose to delete the whole folder."
+    },
+    "folderHasOtherVideos": "Its folder has other videos in it, so only this video is deleted.",
+    "folderIsLibrary": "It is directly in a library folder, so only this video is deleted.",
+    "folderTooLarge": "Its folder holds too many files, so only this video is deleted.",
+    "severalFolders": "Its files are in several folders, so only the video is deleted.",
+    "nasNotConnected": "Only the video is deleted. To delete its folder too, connect your NAS in Settings → Services.",
+    "folderUnknown": "Its folder could not be found on your NAS, so only the video is deleted.",
+    "folderCheckFailed": "Its folder could not be checked, so only the video is deleted.",
+    "notAllowed": "Your server does not allow deleting this video.",
+    "done": "Deleted ${title}",
+    "doneWithFolder": "Deleted ${title} and its folder",
+    "failed": "Could not delete ${title}",
+    "folderLeft": "Deleted ${title}, but its folder “${folder}” could not be removed"
+  },
+  "synology": {
+    "title": "Synology NAS",
+    "subtitle": "Delete a video's folder along with it",
+    "description": "When you delete a video while watching it, Plezy can also delete the folder around it, if the folder was only there for that video. It does this through File Station on your NAS. Use a DSM account without 2-step verification that can only write to your media folders. With an http:// address, the password crosses your network unencrypted.",
+    "address": "NAS address",
+    "connect": "Connect",
+    "disconnect": "Disconnect",
+    "noShares": "This account cannot see any shared folder.",
+    "twoFactor": "This account uses 2-step verification. Use one without it.",
+    "loginRefused": "The NAS refused this account. Check the name, the password and that it may use File Station."
   }
 }

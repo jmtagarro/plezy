@@ -15,6 +15,7 @@ import '../../widgets/setting_tile.dart';
 import '../../widgets/settings_section.dart';
 import 'seerr_connect_screen.dart';
 import 'seerr_settings_screen.dart';
+import 'synology_settings_screen.dart';
 import 'tracker_service_info.dart';
 
 /// Unified hub for all connected services: the watch-progress trackers
@@ -40,18 +41,26 @@ class ServicesSettingsScreen extends StatelessWidget {
               ),
             ),
             SettingsGroup(children: [for (final info in TrackerServiceInfo.all) _TrackerHubRow(info), _seerr()]),
-            if (DiscordRPCService.isAvailable)
-              SettingsGroup(
-                title: t.services.integrations,
-                children: [
+            SettingsGroup(
+              title: t.services.integrations,
+              children: [
+                FocusableListTile(
+                  leading: const AppIcon(Symbols.hard_drive_rounded, fill: 1),
+                  title: Text(t.synology.title),
+                  subtitle: Text(t.synology.subtitle),
+                  trailing: const AppIcon(Symbols.chevron_right_rounded, fill: 1),
+                  onTap: () =>
+                      Navigator.push(context, MaterialPageRoute(builder: (_) => const SynologySettingsScreen())),
+                ),
+                if (DiscordRPCService.isAvailable)
                   SettingSwitchTile(
                     pref: SettingsService.enableDiscordRPC,
                     icon: Symbols.chat_rounded,
                     title: t.settings.discordRichPresence,
                     subtitle: t.settings.discordRichPresenceDescription,
                   ),
-                ],
-              ),
+              ],
+            ),
             const SizedBox(height: 24),
           ]),
         ),

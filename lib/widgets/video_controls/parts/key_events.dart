@@ -156,6 +156,7 @@ extension _PlexVideoControlsKeyEventMethods on _PlexVideoControlsState {
       onPreviousEpisode: _abandoningBurst(widget.onPrevious),
       onScreenshot: _showScreenshotToast,
       onScreenshotFailed: _showScreenshotFailed,
+      onDeleteVideo: _abandoningBurst(widget.onDeleteVideo),
       onZoomIn: widget.onZoomIn,
       onZoomOut: widget.onZoomOut,
       onZoomReset: widget.onResetVideoZoom,

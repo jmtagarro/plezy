@@ -1,5 +1,9 @@
 import 'dart:async';
 import '../services/playback_launch_observer.dart';
+import '../services/keyboard_shortcuts_service.dart';
+import '../services/shortcut_action.dart';
+import '../services/video_deletion.dart';
+import '../widgets/delete_video_dialog.dart';
 import '../media/ids.dart';
 import 'dart:io';
 
@@ -22,6 +26,7 @@ import '../media/media_display_criteria.dart';
 import '../media/media_server_user_profile.dart';
 import '../media/media_item.dart';
 import '../media/media_item_types.dart';
+import '../media/media_item_labels.dart';
 import '../media/media_server_client.dart';
 import '../media/episode_collection.dart';
 import '../media/live_tv_support.dart';
@@ -138,6 +143,7 @@ import '../watch_together/services/player_adapter.dart';
 import '../utils/error_message_utils.dart';
 
 part 'video_player/parts/companion_remote.dart';
+part 'video_player/parts/delete_video.dart';
 part 'video_player/parts/display_matching.dart';
 part 'video_player/parts/episode_navigation.dart';
 part 'video_player/parts/episode_queue.dart';
@@ -827,6 +833,9 @@ class VideoPlayerScreenState extends State<VideoPlayerScreen>
   TrackManager? _trackManager;
   StreamSubscription<void>? _sleepTimerSubscription;
   bool _isHandlingBack = false;
+
+  /// The question whether to delete the video is open, or being acted on.
+  bool _deletingVideo = false;
 
   /// Cancel scope for the screen's player-driven stream subscriptions — the
   /// single authority consumed by [_wirePlayerStreams] (re-wire:

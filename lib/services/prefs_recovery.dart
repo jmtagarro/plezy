@@ -595,6 +595,12 @@ abstract final class PrefsRecovery {
         LogRedactionManager.registerServerUrl(session.baseUrl);
         return true;
       }
+      if (key == synologyConnectionPref) {
+        final connection = jsonDecode(encoded) as Map<String, dynamic>;
+        LogRedactionManager.registerServerUrl(connection['url'] as String);
+        LogRedactionManager.registerCustomValue(connection['password'] as String);
+        return true;
+      }
       final base = profileScopedCredentialBaseKey(key);
       final service = TrackerService.values.where((s) => base == '${s.name}_session').firstOrNull;
       if (service == null) return false;

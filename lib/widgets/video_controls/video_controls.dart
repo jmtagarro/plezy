@@ -621,6 +621,9 @@ class PlexVideoControls extends StatefulWidget {
   /// completion flow so the auto-play-next setting is honored.
   final void Function({required bool skipAutoPlayCountdown})? onReachedEnd;
 
+  /// Asks whether to delete the video playing. Null when it cannot be.
+  final VoidCallback? onDeleteVideo;
+
   /// Whether the user can control playback (false in host-only mode for non-host).
   final bool canControl;
 
@@ -756,6 +759,7 @@ class PlexVideoControls extends StatefulWidget {
     this.onSeekCompleted,
     this.onBack,
     this.onReachedEnd,
+    this.onDeleteVideo,
     this.canControl = true,
     required this.canNavigateMediaItems,
     this.sequenceNavigation = false,

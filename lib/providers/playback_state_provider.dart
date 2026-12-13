@@ -409,6 +409,22 @@ class PlaybackStateProvider with ChangeNotifier, DisposableChangeNotifierMixin {
     ];
   }
 
+  /// Takes [item], deleted from its server, out of the queue, wherever it is
+  /// but at the cursor.
+  void removeDeletedItem(MediaItem item) {
+    if (!_isQueueMode) return;
+    final kept = [
+      for (var i = 0; i < _loadedItems.length; i++)
+        if (_loadedItems[i].globalKey != item.globalKey || _findLoadedIndex(_currentPlayQueueItemID ?? -1) == i) i,
+    ];
+    final removed = _loadedItems.length - kept.length;
+    if (removed == 0) return;
+    if (_syntheticIds.isNotEmpty) _syntheticIds = [for (final i in kept) _syntheticIds[i]];
+    _loadedItems = [for (final i in kept) _loadedItems[i]];
+    _playQueueTotalCount -= removed;
+    safeNotifyListeners();
+  }
+
   /// Clears the playback queue and exits queue mode
   void clearShuffle() {
     _playQueueId = null;

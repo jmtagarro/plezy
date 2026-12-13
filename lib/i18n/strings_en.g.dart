@@ -95,6 +95,8 @@ class Translations with BaseTranslations<AppLocale, Translations> {
 	late final Translations$services$en services = Translations$services$en.internal(_root);
 	late final Translations$addServer$en addServer = Translations$addServer$en.internal(_root);
 	late final Translations$deepLinks$en deepLinks = Translations$deepLinks$en.internal(_root);
+	late final Translations$deleteVideo$en deleteVideo = Translations$deleteVideo$en.internal(_root);
+	late final Translations$synology$en synology = Translations$synology$en.internal(_root);
 }
 
 // Path: app
@@ -6212,6 +6214,120 @@ class Translations$deepLinks$en {
 	String get copied => 'Link copied';
 }
 
+// Path: deleteVideo
+class Translations$deleteVideo$en {
+	Translations$deleteVideo$en.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Delete Video'
+	String get title => 'Delete Video';
+
+	/// en: 'Delete video'
+	String get deleteVideo => 'Delete video';
+
+	/// en: 'Delete video and folder'
+	String get deleteWithFolder => 'Delete video and folder';
+
+	/// en: 'Delete whole folder'
+	String get deleteFolder => 'Delete whole folder';
+
+	/// en: 'Checking the folder it is in…'
+	String get checking => 'Checking the folder it is in…';
+
+	/// en: 'Deleting as soon as its folder is checked…'
+	String get deletingOnceChecked => 'Deleting as soon as its folder is checked…';
+
+	/// en: 'The folder “${folder}” is deleted too.'
+	String folderDeleted({required Object folder}) => 'The folder “${folder}” is deleted too.';
+
+	/// en: '(one) {The folder “${folder}” is deleted too, with ${n} other file in it.} (other) {The folder “${folder}” is deleted too, with ${n} other files in it.}'
+	String folderDeletedWithFiles({required num n, required Object folder}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: 'The folder “${folder}” is deleted too, with ${n} other file in it.',
+		other: 'The folder “${folder}” is deleted too, with ${n} other files in it.',
+	);
+
+	/// en: '(one) {The folder “${folder}” also holds ${n} photo, so it is kept unless you choose to delete the whole folder.} (other) {The folder “${folder}” also holds ${n} photos, so it is kept unless you choose to delete the whole folder.}'
+	String folderIsAlbum({required num n, required Object folder}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: 'The folder “${folder}” also holds ${n} photo, so it is kept unless you choose to delete the whole folder.',
+		other: 'The folder “${folder}” also holds ${n} photos, so it is kept unless you choose to delete the whole folder.',
+	);
+
+	/// en: 'Its folder has other videos in it, so only this video is deleted.'
+	String get folderHasOtherVideos => 'Its folder has other videos in it, so only this video is deleted.';
+
+	/// en: 'It is directly in a library folder, so only this video is deleted.'
+	String get folderIsLibrary => 'It is directly in a library folder, so only this video is deleted.';
+
+	/// en: 'Its folder holds too many files, so only this video is deleted.'
+	String get folderTooLarge => 'Its folder holds too many files, so only this video is deleted.';
+
+	/// en: 'Its files are in several folders, so only the video is deleted.'
+	String get severalFolders => 'Its files are in several folders, so only the video is deleted.';
+
+	/// en: 'Only the video is deleted. To delete its folder too, connect your NAS in Settings → Services.'
+	String get nasNotConnected => 'Only the video is deleted. To delete its folder too, connect your NAS in Settings → Services.';
+
+	/// en: 'Its folder could not be found on your NAS, so only the video is deleted.'
+	String get folderUnknown => 'Its folder could not be found on your NAS, so only the video is deleted.';
+
+	/// en: 'Its folder could not be checked, so only the video is deleted.'
+	String get folderCheckFailed => 'Its folder could not be checked, so only the video is deleted.';
+
+	/// en: 'Your server does not allow deleting this video.'
+	String get notAllowed => 'Your server does not allow deleting this video.';
+
+	/// en: 'Deleted ${title}'
+	String done({required Object title}) => 'Deleted ${title}';
+
+	/// en: 'Deleted ${title} and its folder'
+	String doneWithFolder({required Object title}) => 'Deleted ${title} and its folder';
+
+	/// en: 'Could not delete ${title}'
+	String failed({required Object title}) => 'Could not delete ${title}';
+
+	/// en: 'Deleted ${title}, but its folder “${folder}” could not be removed'
+	String folderLeft({required Object title, required Object folder}) => 'Deleted ${title}, but its folder “${folder}” could not be removed';
+}
+
+// Path: synology
+class Translations$synology$en {
+	Translations$synology$en.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Synology NAS'
+	String get title => 'Synology NAS';
+
+	/// en: 'Delete a video's folder along with it'
+	String get subtitle => 'Delete a video\'s folder along with it';
+
+	/// en: 'When you delete a video while watching it, Plezy can also delete the folder around it, if the folder was only there for that video. It does this through File Station on your NAS. Use a DSM account without 2-step verification that can only write to your media folders. With an http:// address, the password crosses your network unencrypted.'
+	String get description => 'When you delete a video while watching it, Plezy can also delete the folder around it, if the folder was only there for that video. It does this through File Station on your NAS. Use a DSM account without 2-step verification that can only write to your media folders. With an http:// address, the password crosses your network unencrypted.';
+
+	/// en: 'NAS address'
+	String get address => 'NAS address';
+
+	/// en: 'Connect'
+	String get connect => 'Connect';
+
+	/// en: 'Disconnect'
+	String get disconnect => 'Disconnect';
+
+	/// en: 'This account cannot see any shared folder.'
+	String get noShares => 'This account cannot see any shared folder.';
+
+	/// en: 'This account uses 2-step verification. Use one without it.'
+	String get twoFactor => 'This account uses 2-step verification. Use one without it.';
+
+	/// en: 'The NAS refused this account. Check the name, the password and that it may use File Station.'
+	String get loginRefused => 'The NAS refused this account. Check the name, the password and that it may use File Station.';
+}
+
 // Path: appIcon.names
 class Translations$appIcon$names$en {
 	Translations$appIcon$names$en.internal(this._root);
@@ -6552,6 +6668,9 @@ class Translations$hotkeys$actions$en {
 
 	/// en: 'Take Screenshot'
 	String get screenshot => 'Take Screenshot';
+
+	/// en: 'Delete Video'
+	String get deleteVideo => 'Delete Video';
 }
 
 // Path: videoControls.pipErrors
@@ -8736,6 +8855,7 @@ extension on Translations {
 			'hotkeys.actions.shaderToggle' => 'Toggle Shaders',
 			'hotkeys.actions.skipMarker' => 'Skip Intro/Credits',
 			'hotkeys.actions.screenshot' => 'Take Screenshot',
+			'hotkeys.actions.deleteVideo' => 'Delete Video',
 			'fileInfo.title' => 'File Info',
 			'fileInfo.overview' => 'Overview',
 			'fileInfo.video' => 'Video',
@@ -9186,9 +9306,9 @@ extension on Translations {
 			'profiles.borrowLoadFailed' => 'Available connections could not be loaded. Try again.',
 			'profiles.borrowFromProfile' => ({required Object displayName}) => 'From ${displayName}',
 			'profiles.borrowConnectionBorrowed' => 'Connection borrowed.',
-			'profiles.borrowFailed' => 'Failed to borrow connection.',
 			_ => null,
 		} ?? switch (path) {
+			'profiles.borrowFailed' => 'Failed to borrow connection.',
 			'profiles.incorrectPin' => 'Incorrect PIN.',
 			'profiles.incorrectPinTryAgain' => 'Incorrect PIN. Please try again.',
 			'profiles.sourceProfileMissingParentAccount' => 'Source profile is missing its parent account.',
@@ -9700,9 +9820,9 @@ extension on Translations {
 			'liveTv.recordingScheduled' => 'Recording scheduled',
 			'liveTv.alreadyScheduled' => 'This program is already scheduled',
 			'liveTv.dvrAdminRequired' => 'DVR settings require an admin account',
-			'liveTv.recordingFailed' => 'Couldn\'t schedule recording',
 			_ => null,
 		} ?? switch (path) {
+			'liveTv.recordingFailed' => 'Couldn\'t schedule recording',
 			'liveTv.recordingTargetMissing' => 'Couldn\'t determine recording library',
 			'liveTv.recordNotAvailable' => 'Recording not available for this program',
 			'liveTv.recordingCancelled' => 'Recording canceled',
@@ -10214,9 +10334,9 @@ extension on Translations {
 			'performanceOverlay.primaries' => 'Primaries',
 			'performanceOverlay.transfer' => 'Transfer',
 			'performanceOverlay.renderFps' => 'Render FPS',
-			'performanceOverlay.displayFps' => 'Display FPS',
 			_ => null,
 		} ?? switch (path) {
+			'performanceOverlay.displayFps' => 'Display FPS',
 			'performanceOverlay.avSync' => 'A/V Sync',
 			'performanceOverlay.dropped' => 'Dropped',
 			'performanceOverlay.dvRpus' => 'DV RPUs',
@@ -10512,6 +10632,36 @@ extension on Translations {
 			'deepLinks.openAsProfile' => ({required Object name}) => 'Open as ${name}',
 			'deepLinks.copy' => 'Copy',
 			'deepLinks.copied' => 'Link copied',
+			'deleteVideo.title' => 'Delete Video',
+			'deleteVideo.deleteVideo' => 'Delete video',
+			'deleteVideo.deleteWithFolder' => 'Delete video and folder',
+			'deleteVideo.deleteFolder' => 'Delete whole folder',
+			'deleteVideo.checking' => 'Checking the folder it is in…',
+			'deleteVideo.deletingOnceChecked' => 'Deleting as soon as its folder is checked…',
+			'deleteVideo.folderDeleted' => ({required Object folder}) => 'The folder “${folder}” is deleted too.',
+			'deleteVideo.folderDeletedWithFiles' => ({required num n, required Object folder}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: 'The folder “${folder}” is deleted too, with ${n} other file in it.', other: 'The folder “${folder}” is deleted too, with ${n} other files in it.', ), 
+			'deleteVideo.folderIsAlbum' => ({required num n, required Object folder}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: 'The folder “${folder}” also holds ${n} photo, so it is kept unless you choose to delete the whole folder.', other: 'The folder “${folder}” also holds ${n} photos, so it is kept unless you choose to delete the whole folder.', ), 
+			'deleteVideo.folderHasOtherVideos' => 'Its folder has other videos in it, so only this video is deleted.',
+			'deleteVideo.folderIsLibrary' => 'It is directly in a library folder, so only this video is deleted.',
+			'deleteVideo.folderTooLarge' => 'Its folder holds too many files, so only this video is deleted.',
+			'deleteVideo.severalFolders' => 'Its files are in several folders, so only the video is deleted.',
+			'deleteVideo.nasNotConnected' => 'Only the video is deleted. To delete its folder too, connect your NAS in Settings → Services.',
+			'deleteVideo.folderUnknown' => 'Its folder could not be found on your NAS, so only the video is deleted.',
+			'deleteVideo.folderCheckFailed' => 'Its folder could not be checked, so only the video is deleted.',
+			'deleteVideo.notAllowed' => 'Your server does not allow deleting this video.',
+			'deleteVideo.done' => ({required Object title}) => 'Deleted ${title}',
+			'deleteVideo.doneWithFolder' => ({required Object title}) => 'Deleted ${title} and its folder',
+			'deleteVideo.failed' => ({required Object title}) => 'Could not delete ${title}',
+			'deleteVideo.folderLeft' => ({required Object title, required Object folder}) => 'Deleted ${title}, but its folder “${folder}” could not be removed',
+			'synology.title' => 'Synology NAS',
+			'synology.subtitle' => 'Delete a video\'s folder along with it',
+			'synology.description' => 'When you delete a video while watching it, Plezy can also delete the folder around it, if the folder was only there for that video. It does this through File Station on your NAS. Use a DSM account without 2-step verification that can only write to your media folders. With an http:// address, the password crosses your network unencrypted.',
+			'synology.address' => 'NAS address',
+			'synology.connect' => 'Connect',
+			'synology.disconnect' => 'Disconnect',
+			'synology.noShares' => 'This account cannot see any shared folder.',
+			'synology.twoFactor' => 'This account uses 2-step verification. Use one without it.',
+			'synology.loginRefused' => 'The NAS refused this account. Check the name, the password and that it may use File Station.',
 			_ => null,
 		};
 	}

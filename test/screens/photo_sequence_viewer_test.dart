@@ -34,6 +34,7 @@ import 'package:plezy/theme/mono_theme.dart';
 import 'package:plezy/utils/immersive_mode_guard.dart';
 import 'package:plezy/utils/media_server_http_client.dart';
 import 'package:plezy/utils/orientation_helper.dart';
+import 'package:plezy/utils/deletion_notifier.dart';
 import 'package:plezy/utils/platform_detector.dart';
 import 'package:plezy/widgets/app_bar_back_button.dart';
 import 'package:plezy/widgets/video_controls/video_control_button.dart';
@@ -765,6 +766,21 @@ void main() {
       await press(tester, LogicalKeyboardKey.arrowLeft);
       expect(shownTitle(tester), 'x');
       expect(sequence.index, 1);
+    });
+
+    testWidgets('a clip deleted from its player is passed over on the way back', (tester) async {
+      final items = [_photo('a'), _item('clip', MediaKind.clip), _photo('b')];
+      final sequence = _sequenceOf(items, 1);
+      await open(tester, sequence, playClip: (context, clip, link) async => link.request(1));
+      await press(tester, LogicalKeyboardKey.enter);
+      expect(sequence.photo.id, 'b', reason: 'the player asked for the next item');
+
+      DeletionNotifier().notifyDeletedItem(item: items[1]);
+      await tester.pumpAndSettle();
+      await press(tester, LogicalKeyboardKey.arrowLeft);
+      expect(sequence.photo.id, 'a');
+      await press(tester, LogicalKeyboardKey.arrowRight);
+      expect(sequence.photo.id, 'b');
     });
 
     testWidgets('a player that fails to open leaves the clip page as it was', (tester) async {
